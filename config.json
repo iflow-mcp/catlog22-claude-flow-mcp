@@ -41,6 +41,13 @@
     "save_debug_on_error": true,
     "interactive_timeout": 30
   },
+  "timeout_config": {
+    "cli_commands": 3600,
+    "regular_commands": 30,
+    "toolkit_methods": 30,
+    "api_calls": 300,
+    "file_operations": 10
+  },
   "retry_policy": {
     "max_retries": 3,
     "backoff": 2.0

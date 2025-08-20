@@ -9,10 +9,16 @@ import time
 import json
 from typing import Dict, Any, Optional
 from .interfaces import ExecutorStrategy, ExecutionContext, StepResult, StepStatus
+from .timeout_manager import get_timeout_manager
+from .logger import get_logger
 
 
 class ClaudeExecutor(ExecutorStrategy):
     """Claude CLI执行器"""
+    
+    def __init__(self):
+        self.timeout_manager = get_timeout_manager()
+        self.logger = get_logger()
     
     def can_handle(self, executor_type: str) -> bool:
         return executor_type.lower() in ['claude', 'claude-cli']
@@ -28,8 +34,18 @@ class ClaudeExecutor(ExecutorStrategy):
             else:
                 full_command = f'claude {params}'.strip()
             
+            # 获取超时配置
+            timeout = self.timeout_manager.get_timeout_with_context(
+                executor_type="claude", 
+                command=full_command
+            )
+            
+            self.logger.execution_detail("ClaudeExecutor", 
+                                       f"Executing command with timeout {timeout}s", 
+                                       full_command[:100] + "..." if len(full_command) > 100 else full_command)
+            
             # 执行命令
-            result = self._execute_system_command(full_command)
+            result = self._execute_system_command(full_command, timeout=timeout)
             duration = time.time() - start_time
             
             if result['success']:
@@ -57,15 +73,20 @@ class ClaudeExecutor(ExecutorStrategy):
         """转义引号"""
         return text.replace('"', '\\"').replace("'", "\\'")
     
-    def _execute_system_command(self, command: str) -> Dict[str, Any]:
+    def _execute_system_command(self, command: str, timeout: int = None) -> Dict[str, Any]:
         """执行系统命令"""
+        if timeout is None:
+            timeout = self.timeout_manager.get_cli_timeout()
+        
         try:
+            self.logger.debug(f"Executing system command with {timeout}s timeout: {command[:100]}...")
+            
             result = subprocess.run(
                 command,
                 shell=True,
                 capture_output=True,
                 text=True,
-                timeout=300,  # 5分钟超时
+                timeout=timeout,
                 encoding='utf-8',
                 errors='replace'
             )
@@ -97,6 +118,10 @@ class ClaudeExecutor(ExecutorStrategy):
 class GeminiExecutor(ExecutorStrategy):
     """Gemini CLI执行器"""
     
+    def __init__(self):
+        self.timeout_manager = get_timeout_manager()
+        self.logger = get_logger()
+    
     def can_handle(self, executor_type: str) -> bool:
         return executor_type.lower() in ['gemini', 'gemini-cli']
     
@@ -111,8 +136,18 @@ class GeminiExecutor(ExecutorStrategy):
             else:
                 full_command = f'gemini {params}'.strip()
             
+            # 获取超时配置
+            timeout = self.timeout_manager.get_timeout_with_context(
+                executor_type="gemini", 
+                command=full_command
+            )
+            
+            self.logger.execution_detail("GeminiExecutor", 
+                                       f"Executing command with timeout {timeout}s", 
+                                       full_command[:100] + "..." if len(full_command) > 100 else full_command)
+            
             # 执行命令
-            result = self._execute_system_command(full_command)
+            result = self._execute_system_command(full_command, timeout=timeout)
             duration = time.time() - start_time
             
             if result['success']:
@@ -140,15 +175,20 @@ class GeminiExecutor(ExecutorStrategy):
         """转义引号"""
         return text.replace('"', '\\"').replace("'", "\\'")
     
-    def _execute_system_command(self, command: str) -> Dict[str, Any]:
+    def _execute_system_command(self, command: str, timeout: int = None) -> Dict[str, Any]:
         """执行系统命令"""
+        if timeout is None:
+            timeout = self.timeout_manager.get_cli_timeout()
+        
         try:
+            self.logger.debug(f"Executing system command with {timeout}s timeout: {command[:100]}...")
+            
             result = subprocess.run(
                 command,
                 shell=True,
                 capture_output=True,
                 text=True,
-                timeout=300,  # 5分钟超时
+                timeout=timeout,
                 encoding='utf-8',
                 errors='replace'
             )
@@ -180,6 +220,10 @@ class GeminiExecutor(ExecutorStrategy):
 class SystemExecutor(ExecutorStrategy):
     """系统命令执行器"""
     
+    def __init__(self):
+        self.timeout_manager = get_timeout_manager()
+        self.logger = get_logger()
+    
     def can_handle(self, executor_type: str) -> bool:
         return executor_type.lower() in ['system', 'shell', 'bash', 'cmd']
     
@@ -191,8 +235,18 @@ class SystemExecutor(ExecutorStrategy):
             # 构建完整命令
             full_command = f'{command} {params}'.strip()
             
+            # 获取超时配置
+            timeout = self.timeout_manager.get_timeout_with_context(
+                executor_type="system", 
+                command=full_command
+            )
+            
+            self.logger.execution_detail("SystemExecutor", 
+                                       f"Executing command with timeout {timeout}s", 
+                                       full_command[:100] + "..." if len(full_command) > 100 else full_command)
+            
             # 执行命令
-            result = self._execute_system_command(full_command)
+            result = self._execute_system_command(full_command, timeout=timeout)
             duration = time.time() - start_time
             
             if result['success']:
@@ -216,15 +270,20 @@ class SystemExecutor(ExecutorStrategy):
                 duration=duration
             )
     
-    def _execute_system_command(self, command: str) -> Dict[str, Any]:
+    def _execute_system_command(self, command: str, timeout: int = None) -> Dict[str, Any]:
         """执行系统命令"""
+        if timeout is None:
+            timeout = self.timeout_manager.get_cli_timeout()
+        
         try:
+            self.logger.debug(f"Executing system command with {timeout}s timeout: {command[:100]}...")
+            
             result = subprocess.run(
                 command,
                 shell=True,
                 capture_output=True,
                 text=True,
-                timeout=300,  # 5分钟超时
+                timeout=timeout,
                 encoding='utf-8',
                 errors='replace'
             )

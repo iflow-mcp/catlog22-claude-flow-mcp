@@ -7,10 +7,12 @@
 import time
 import re
 import json
+import signal
 from typing import Any, Dict, List, Optional, Union
 from .interfaces import BaseStep, ExecutionContext, StepResult, StepStatus
 from .errors import FlowError, ErrorMapper, ExecutionError, ErrorSeverity, ErrorContext
 from .logger import get_logger
+from .timeout_manager import get_timeout_manager
 
 
 class ToolkitStep(BaseStep):
@@ -22,6 +24,7 @@ class ToolkitStep(BaseStep):
         self.params = params
         self.toolkit = toolkit
         self.logger = get_logger()
+        self.timeout_manager = get_timeout_manager()
     
     def validate(self, context: ExecutionContext) -> tuple[bool, Optional[str]]:
         """验证工具包方法是否存在"""
@@ -57,18 +60,17 @@ class ToolkitStep(BaseStep):
             # Log method call
             self.logger.method_call(self.method, resolved_params)
             
+            # 获取超时配置
+            timeout = self.timeout_manager.get_toolkit_timeout()
+            
             # 调用方法
             method_func = self.toolkit.methods[self.method]
             
-            if resolved_params:
-                if isinstance(resolved_params, str):
-                    result = method_func(resolved_params)
-                elif isinstance(resolved_params, dict):
-                    result = method_func(**resolved_params)
-                else:
-                    result = method_func(resolved_params)
-            else:
-                result = method_func()
+            self.logger.execution_detail("ToolkitStep", 
+                                       f"Calling {self.method} with {timeout}s timeout")
+            
+            # 使用超时执行方法
+            result = self._execute_method_with_timeout(method_func, resolved_params, timeout)
             
             # Log result details
             result_type = type(result).__name__
@@ -114,6 +116,56 @@ class ToolkitStep(BaseStep):
                     'type': 'toolkit'
                 }
             )
+    
+    def _execute_method_with_timeout(self, method_func, params, timeout: int):
+        """
+        在超时限制内执行方法
+        
+        Args:
+            method_func: 要执行的方法
+            params: 方法参数
+            timeout: 超时时间（秒）
+            
+        Returns:
+            方法执行结果
+            
+        Raises:
+            TimeoutError: 如果方法执行超时
+        """
+        import concurrent.futures
+        
+        def execute_method():
+            """执行实际方法"""
+            try:
+                if params:
+                    if isinstance(params, str):
+                        return method_func(params)
+                    elif isinstance(params, dict):
+                        return method_func(**params)
+                    else:
+                        return method_func(params)
+                else:
+                    return method_func()
+            except Exception as e:
+                # 在线程中重新抛出异常
+                raise e
+        
+        # 使用ThreadPoolExecutor来执行带超时的方法
+        with concurrent.futures.ThreadPoolExecutor(max_workers=1) as executor:
+            future = executor.submit(execute_method)
+            
+            try:
+                result = future.result(timeout=timeout)
+                return result
+            except concurrent.futures.TimeoutError:
+                self.logger.error(f"Method {self.method} timed out after {timeout} seconds")
+                raise ExecutionError(
+                    f"Method {self.method} execution timed out after {timeout} seconds",
+                    self.name, self.method, ErrorSeverity.HIGH
+                )
+            except Exception as e:
+                # 重新抛出其他异常
+                raise e
     
     def get_dependencies(self) -> List[str]:
         """获取参数中引用的变量"""
