@@ -39,6 +39,7 @@ class FlowLogger:
             self._setup_default_handler()
         
         self._debug_enabled = False
+        self._verbose_enabled = False
         self._log_file = None
         self._context = {}
     
@@ -54,10 +55,12 @@ class FlowLogger:
         handler.setFormatter(formatter)
         self.logger.addHandler(handler)
     
-    def configure(self, debug: bool = False, log_file: Optional[str] = None, 
+    def configure(self, debug: bool = False, verbose: bool = False, log_file: Optional[str] = None, 
                   log_level: str = 'INFO', context: Dict[str, Any] = None):
         """Configure logger settings"""
         self._debug_enabled = debug
+        # Auto-enable verbose when debug is enabled
+        self._verbose_enabled = verbose or debug
         self._log_file = log_file
         self._context = context or {}
         
@@ -281,6 +284,92 @@ class FlowLogger:
         
         self.debug(message)
     
+    def step_result(self, step_name: str, result_data: Any = None, output_summary: str = None):
+        """Log detailed step result"""
+        if not self._verbose_enabled:
+            return
+        
+        message = f"📋 Step result: {step_name}"
+        if output_summary:
+            message += f" -> {output_summary}"
+        
+        self.info(message)
+        
+        # Log detailed result in debug mode
+        if self._debug_enabled and result_data:
+            if isinstance(result_data, dict):
+                if 'stdout' in result_data:
+                    self.debug(f"STDOUT: {result_data['stdout'][:200]}...")
+                if 'stderr' in result_data:
+                    self.debug(f"STDERR: {result_data['stderr'][:200]}...")
+                if 'returncode' in result_data:
+                    self.debug(f"Return Code: {result_data['returncode']}")
+    
+    def cli_output(self, command: str, stdout: str = None, stderr: str = None, 
+                   returncode: int = None, duration: float = None):
+        """Log CLI command output in verbose mode"""
+        if not self._verbose_enabled:
+            return
+        
+        # Command execution summary
+        status = "✅" if returncode == 0 else "❌"
+        message = f"{status} Command: {command[:80]}{'...' if len(command) > 80 else ''}"
+        if duration:
+            message += f" ({duration:.2f}s)"
+        
+        self.info(message)
+        
+        # Detailed output in debug mode
+        if self._debug_enabled:
+            if stdout and stdout.strip():
+                # Truncate long output
+                output_preview = stdout.strip()
+                if len(output_preview) > 500:
+                    output_preview = output_preview[:500] + "..."
+                self.debug(f"STDOUT:\n{output_preview}")
+            
+            if stderr and stderr.strip():
+                error_preview = stderr.strip()
+                if len(error_preview) > 500:
+                    error_preview = error_preview[:500] + "..."
+                self.debug(f"STDERR:\n{error_preview}")
+    
+    def final_result(self, workflow_name: str, last_step_result: Dict[str, Any] = None):
+        """Log final workflow result"""
+        if not last_step_result:
+            return
+        
+        self.info(f"🎯 Final result from workflow: {workflow_name}")
+        
+        # Show last step details
+        if 'name' in last_step_result:
+            self.info(f"   Last step: {last_step_result['name']}")
+        
+        if 'output' in last_step_result and last_step_result['output']:
+            output = last_step_result['output']
+            output_type = type(output).__name__
+            
+            if isinstance(output, dict):
+                summary = f"{len(output)} items"
+            elif isinstance(output, (list, str)):
+                summary = f"{len(output)} items/chars"
+            else:
+                summary = output_type
+                
+            self.info(f"   Output: {output_type} ({summary})")
+        
+        if 'duration' in last_step_result:
+            self.info(f"   Duration: {last_step_result['duration']:.2f}s")
+        
+        # Detailed output in verbose mode
+        if self._verbose_enabled and 'output' in last_step_result:
+            output = last_step_result['output']
+            if isinstance(output, dict) and 'stdout' in output:
+                stdout = output['stdout']
+                if stdout and stdout.strip():
+                    preview = stdout.strip()[:300]
+                    self.info(f"   Output preview: {preview}{'...' if len(stdout) > 300 else ''}")
+    
     def save_debug_summary(self, filepath: str = None):
         """Save debug information summary to file"""
         if not filepath:
@@ -318,10 +407,10 @@ class FlowLogger:
 logger = FlowLogger()
 
 # Convenience functions for direct import
-def configure_logging(debug: bool = False, log_file: Optional[str] = None, 
+def configure_logging(debug: bool = False, verbose: bool = False, log_file: Optional[str] = None, 
                      log_level: str = 'INFO', context: Dict[str, Any] = None):
     """Configure the global logger"""
-    logger.configure(debug=debug, log_file=log_file, log_level=log_level, context=context)
+    logger.configure(debug=debug, verbose=verbose, log_file=log_file, log_level=log_level, context=context)
 
 def get_logger() -> FlowLogger:
     """Get the global logger instance"""

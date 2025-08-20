@@ -365,6 +365,8 @@ def main():
     debug_group = parser.add_argument_group('调试选项')
     debug_group.add_argument('--debug', '-d', action='store_true',
                            help='启用调试模式，显示详细执行信息')
+    debug_group.add_argument('--verbose', action='store_true',
+                           help='显示详细的执行过程和输出（debug模式自动启用）')
     debug_group.add_argument('--dry-run', action='store_true',
                            help='仅显示将要执行的步骤，不实际执行')
     debug_group.add_argument('--export', 
@@ -401,9 +403,14 @@ def main():
         print("• 重试机制和故障恢复")
         sys.exit(0)
     
+    # Auto-enable verbose when debug is enabled
+    if args.debug:
+        args.verbose = True
+    
     # Configure logging early
     configure_logging(
         debug=args.debug,
+        verbose=args.verbose,
         log_file=args.log_file,
         log_level=args.log_level if not args.quiet else 'ERROR'
     )
@@ -620,6 +627,42 @@ def main():
             if result['success']:
                 print("\n✅ 工作流执行完成！")
                 logger.info("Workflow execution completed successfully")
+                
+                # Show last step result
+                last_step = result.get('last_step_result')
+                if last_step:
+                    print(f"\n📋 最后一步执行结果:")
+                    print(f"   步骤: {last_step['name']}")
+                    
+                    if last_step.get('output'):
+                        output = last_step['output']
+                        output_type = type(output).__name__
+                        
+                        if isinstance(output, dict):
+                            if 'stdout' in output and output['stdout']:
+                                # CLI command output
+                                stdout_preview = output['stdout'].strip()[:300]
+                                if len(output['stdout']) > 300:
+                                    stdout_preview += "..."
+                                print(f"   输出预览: {stdout_preview}")
+                            else:
+                                # Dictionary output
+                                print(f"   输出类型: {output_type} ({len(output)} 项)")
+                        elif isinstance(output, (list, str)):
+                            content_preview = str(output)[:200]
+                            if len(str(output)) > 200:
+                                content_preview += "..."
+                            print(f"   输出内容: {content_preview}")
+                        else:
+                            print(f"   输出类型: {output_type}")
+                    
+                    if last_step.get('duration'):
+                        print(f"   执行时间: {last_step['duration']:.2f}秒")
+                
+                # Log final result in logger
+                scenario_name = getattr(args, 'scenario', 'workflow')
+                if last_step:
+                    logger.final_result(scenario_name, last_step)
             else:
                 error_msg = result.get('error', '未知错误')
                 print(f"\n❌ 工作流执行失败: {error_msg}")

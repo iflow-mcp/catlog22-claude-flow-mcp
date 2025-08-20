@@ -28,6 +28,7 @@ class WorkflowEngine:
         self.steps: List[BaseStep] = []
         self.config: Optional[WorkflowConfig] = None
         self.execution_history: List[Dict[str, Any]] = []
+        self._last_step_result: Optional[Dict[str, Any]] = None
         
         # Error handling configuration
         self.error_handling_config = {
@@ -404,9 +405,21 @@ class WorkflowEngine:
                     if result.output is not None:
                         self.context.set(step.name, result.output)
                     
+                    # Save as last step result
+                    self._last_step_result = {
+                        'name': step.name,
+                        'output': result.output,
+                        'duration': result.duration,
+                        'status': result.status.value,
+                        'metadata': result.metadata or {}
+                    }
+                    
                     successful_steps += 1
                     output_type = type(result.output).__name__ if result.output is not None else None
                     self.logger.step_success(step.name, result.duration, output_type)
+                    
+                    # Log detailed step result in verbose mode
+                    self.logger.step_result(step.name, result.output, output_type)
                     
                 elif result.status == StepStatus.FAILED:
                     failed_steps += 1
@@ -492,7 +505,8 @@ class WorkflowEngine:
             'failed_steps': failed_steps,
             'duration': total_duration,
             'context': dict(self.context._store),
-            'history': self.execution_history
+            'history': self.execution_history,
+            'last_step_result': self._last_step_result
         }
     
     def _execute_step_with_retry(self, step: BaseStep) -> StepResult:

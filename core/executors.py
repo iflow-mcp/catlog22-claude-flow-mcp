@@ -78,6 +78,8 @@ class ClaudeExecutor(ExecutorStrategy):
         if timeout is None:
             timeout = self.timeout_manager.get_cli_timeout()
         
+        start_time = time.time()
+        
         try:
             self.logger.debug(f"Executing system command with {timeout}s timeout: {command[:100]}...")
             
@@ -91,7 +93,9 @@ class ClaudeExecutor(ExecutorStrategy):
                 errors='replace'
             )
             
-            return {
+            duration = time.time() - start_time
+            
+            command_result = {
                 'command': command,
                 'stdout': result.stdout,
                 'stderr': result.stderr,
@@ -99,20 +103,55 @@ class ClaudeExecutor(ExecutorStrategy):
                 'success': result.returncode == 0
             }
             
+            # Log CLI output in verbose mode
+            self.logger.cli_output(
+                command=command,
+                stdout=result.stdout,
+                stderr=result.stderr,
+                returncode=result.returncode,
+                duration=duration
+            )
+            
+            return command_result
+            
         except subprocess.TimeoutExpired:
-            return {
+            duration = time.time() - start_time
+            error_result = {
                 'command': command,
-                'error': 'Command timeout (5 minutes)',
+                'error': f'Command timeout ({timeout}s)',
                 'returncode': -1,
                 'success': False
             }
+            
+            # Log timeout error
+            self.logger.cli_output(
+                command=command,
+                stdout="",
+                stderr=f"Command timeout after {timeout} seconds",
+                returncode=-1,
+                duration=duration
+            )
+            
+            return error_result
         except Exception as e:
-            return {
+            duration = time.time() - start_time
+            error_result = {
                 'command': command,
                 'error': str(e),
                 'returncode': -1,
                 'success': False
             }
+            
+            # Log execution error
+            self.logger.cli_output(
+                command=command,
+                stdout="",
+                stderr=str(e),
+                returncode=-1,
+                duration=duration
+            )
+            
+            return error_result
 
 
 class GeminiExecutor(ExecutorStrategy):
@@ -180,6 +219,8 @@ class GeminiExecutor(ExecutorStrategy):
         if timeout is None:
             timeout = self.timeout_manager.get_cli_timeout()
         
+        start_time = time.time()
+        
         try:
             self.logger.debug(f"Executing system command with {timeout}s timeout: {command[:100]}...")
             
@@ -193,7 +234,9 @@ class GeminiExecutor(ExecutorStrategy):
                 errors='replace'
             )
             
-            return {
+            duration = time.time() - start_time
+            
+            command_result = {
                 'command': command,
                 'stdout': result.stdout,
                 'stderr': result.stderr,
@@ -201,20 +244,55 @@ class GeminiExecutor(ExecutorStrategy):
                 'success': result.returncode == 0
             }
             
+            # Log CLI output in verbose mode
+            self.logger.cli_output(
+                command=command,
+                stdout=result.stdout,
+                stderr=result.stderr,
+                returncode=result.returncode,
+                duration=duration
+            )
+            
+            return command_result
+            
         except subprocess.TimeoutExpired:
-            return {
+            duration = time.time() - start_time
+            error_result = {
                 'command': command,
-                'error': 'Command timeout (5 minutes)',
+                'error': f'Command timeout ({timeout}s)',
                 'returncode': -1,
                 'success': False
             }
+            
+            # Log timeout error
+            self.logger.cli_output(
+                command=command,
+                stdout="",
+                stderr=f"Command timeout after {timeout} seconds",
+                returncode=-1,
+                duration=duration
+            )
+            
+            return error_result
         except Exception as e:
-            return {
+            duration = time.time() - start_time
+            error_result = {
                 'command': command,
                 'error': str(e),
                 'returncode': -1,
                 'success': False
             }
+            
+            # Log execution error
+            self.logger.cli_output(
+                command=command,
+                stdout="",
+                stderr=str(e),
+                returncode=-1,
+                duration=duration
+            )
+            
+            return error_result
 
 
 class SystemExecutor(ExecutorStrategy):
@@ -275,6 +353,8 @@ class SystemExecutor(ExecutorStrategy):
         if timeout is None:
             timeout = self.timeout_manager.get_cli_timeout()
         
+        start_time = time.time()
+        
         try:
             self.logger.debug(f"Executing system command with {timeout}s timeout: {command[:100]}...")
             
@@ -288,7 +368,9 @@ class SystemExecutor(ExecutorStrategy):
                 errors='replace'
             )
             
-            return {
+            duration = time.time() - start_time
+            
+            command_result = {
                 'command': command,
                 'stdout': result.stdout,
                 'stderr': result.stderr,
@@ -296,20 +378,55 @@ class SystemExecutor(ExecutorStrategy):
                 'success': result.returncode == 0
             }
             
+            # Log CLI output in verbose mode
+            self.logger.cli_output(
+                command=command,
+                stdout=result.stdout,
+                stderr=result.stderr,
+                returncode=result.returncode,
+                duration=duration
+            )
+            
+            return command_result
+            
         except subprocess.TimeoutExpired:
-            return {
+            duration = time.time() - start_time
+            error_result = {
                 'command': command,
-                'error': 'Command timeout (5 minutes)',
+                'error': f'Command timeout ({timeout}s)',
                 'returncode': -1,
                 'success': False
             }
+            
+            # Log timeout error
+            self.logger.cli_output(
+                command=command,
+                stdout="",
+                stderr=f"Command timeout after {timeout} seconds",
+                returncode=-1,
+                duration=duration
+            )
+            
+            return error_result
         except Exception as e:
-            return {
+            duration = time.time() - start_time
+            error_result = {
                 'command': command,
                 'error': str(e),
                 'returncode': -1,
                 'success': False
             }
+            
+            # Log execution error
+            self.logger.cli_output(
+                command=command,
+                stdout="",
+                stderr=str(e),
+                returncode=-1,
+                duration=duration
+            )
+            
+            return error_result
 
 
 class ExecutorRegistry:
