@@ -242,6 +242,45 @@ class FlowLogger:
         
         self.warning(message)
     
+    def method_call(self, method_name: str, params: Any = None):
+        """Log method call details"""
+        if not self._debug_enabled:
+            return
+            
+        message = f"🔧 Calling method: {method_name}"
+        if params:
+            # Truncate long parameters
+            param_str = str(params)
+            if len(param_str) > 100:
+                param_str = param_str[:97] + "..."
+            message += f" with params: {param_str}"
+        
+        self.debug(message)
+    
+    def method_result(self, method_name: str, result_type: str = None, result_size: int = None):
+        """Log method result details"""
+        if not self._debug_enabled:
+            return
+            
+        message = f"📤 Method result: {method_name}"
+        if result_type:
+            message += f" -> {result_type}"
+        if result_size is not None:
+            message += f" ({result_size} items/chars)"
+        
+        self.debug(message)
+    
+    def execution_detail(self, component: str, action: str, details: str = None):
+        """Log detailed execution information"""
+        if not self._debug_enabled:
+            return
+            
+        message = f"⚙️ [{component}] {action}"
+        if details:
+            message += f": {details}"
+        
+        self.debug(message)
+    
     def save_debug_summary(self, filepath: str = None):
         """Save debug information summary to file"""
         if not filepath:

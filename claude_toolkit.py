@@ -137,7 +137,8 @@ class ClaudeToolkit:
         except (OSError, ValueError) as e:
             raise ValidationError(f"Invalid path format: {path} - {e}", parameters={'path': str(path)})
         
-        self.logger.debug(f"Analyzing structure for path: {path}")
+        self.logger.debug(f"🔍 Analyzing structure for path: {path}")
+        self.logger.execution_detail("toolkit", "analyze_structure", f"Target path: {path}")
         
         # Check if path exists
         if not path.exists():
@@ -230,7 +231,12 @@ class ClaudeToolkit:
                             self.logger.warning(f"IO error reading {file_path}: {e}")
                             result['files'][str(file_path)] = 0
                             result['summary']['total_files'] += 1
-                            
+        
+        # Log final results
+        self.logger.execution_detail("toolkit", "analyze_structure", 
+                                     f"Completed: {result['summary']['total_files']} files, "
+                                     f"{result['summary']['total_lines']} lines")
+        
         return result
     
     def pack_claude_md(self):
@@ -337,7 +343,8 @@ class ClaudeToolkit:
         except (OSError, ValueError) as e:
             raise ValidationError(f"Invalid path format: {path} - {e}", parameters={'path': str(path)})
         
-        self.logger.debug(f"Packing files for path: {path}")
+        self.logger.debug(f"📦 Packing files for path: {path}")
+        self.logger.execution_detail("toolkit", "pack_files", f"Target path: {path}")
         
         if not path.exists():
             raise FileSystemError(

@@ -9,6 +9,8 @@ import re
 import json
 from typing import Any, Dict, List, Optional, Union
 from .interfaces import BaseStep, ExecutionContext, StepResult, StepStatus
+from .errors import FlowError, ErrorMapper, ExecutionError, ErrorSeverity, ErrorContext
+from .logger import get_logger
 
 
 class ToolkitStep(BaseStep):
@@ -19,6 +21,7 @@ class ToolkitStep(BaseStep):
         self.method = method
         self.params = params
         self.toolkit = toolkit
+        self.logger = get_logger()
     
     def validate(self, context: ExecutionContext) -> tuple[bool, Optional[str]]:
         """验证工具包方法是否存在"""
@@ -35,13 +38,24 @@ class ToolkitStep(BaseStep):
         start_time = time.time()
         
         try:
+            self.logger.execution_detail("ToolkitStep", f"Starting execution of {self.method}")
+            
+            # Pre-execution validation
+            is_valid, error_msg = self.validate(context)
+            if not is_valid:
+                raise ExecutionError(f"Toolkit step validation failed: {error_msg}", self.name, self.method)
+            
             # 解析参数
+            self.logger.execution_detail("ToolkitStep", "Resolving parameters")
             if isinstance(self.params, str):
                 resolved_params = self._resolve_variables(self.params, context)
             elif isinstance(self.params, dict):
                 resolved_params = self._resolve_dict_variables(self.params, context)
             else:
                 resolved_params = self.params
+            
+            # Log method call
+            self.logger.method_call(self.method, resolved_params)
             
             # 调用方法
             method_func = self.toolkit.methods[self.method]
@@ -56,6 +70,16 @@ class ToolkitStep(BaseStep):
             else:
                 result = method_func()
             
+            # Log result details
+            result_type = type(result).__name__
+            result_size = None
+            if isinstance(result, dict):
+                result_size = len(result)
+            elif isinstance(result, (list, str)):
+                result_size = len(result)
+                
+            self.logger.method_result(self.method, result_type, result_size)
+            
             duration = time.time() - start_time
             
             return StepResult(
@@ -69,8 +93,17 @@ class ToolkitStep(BaseStep):
                 }
             )
             
+        except FlowError:
+            # Re-raise Flow errors
+            raise
+            
         except Exception as e:
             duration = time.time() - start_time
+            self.logger.exception(f"Unexpected error in toolkit step {self.name}: {e}")
+            
+            # Map to Flow error
+            flow_error = ErrorMapper.map_exception(e, self.name, method_name=self.method)
+            
             return StepResult(
                 status=StepStatus.FAILED,
                 error=str(e),
@@ -149,6 +182,7 @@ class CLIStep(BaseStep):
         self.content = content
         self.params = params
         self.executor_strategy = executor_strategy
+        self.logger = get_logger()
     
     def validate(self, context: ExecutionContext) -> tuple[bool, Optional[str]]:
         """验证执行器是否可用"""
