@@ -1,0 +1,58 @@
+{
+  "storage": {
+    "type": "file",
+    "base_path": "./.workflow_cache"
+  },
+  "variables": {
+    "agent_config_path": "agent.json"
+  },
+  "executors": [
+    {
+      "type": "claude",
+      "config": {
+        "timeout": 300,
+        "max_retries": 2
+      }
+    },
+    {
+      "type": "gemini",
+      "config": {
+        "timeout": 300,
+        "max_retries": 2
+      }
+    },
+    {
+      "type": "system",
+      "config": {
+        "timeout": 120,
+        "max_retries": 1
+      }
+    }
+  ],
+  "plugins": [],
+  "middleware": [],
+  "error_handling": {
+    "mode": "stop_on_error",
+    "max_retries": 3,
+    "retry_delay": 1.0,
+    "retry_backoff": 2.0,
+    "log_level": "INFO",
+    "log_file": null,
+    "save_debug_on_error": true,
+    "interactive_timeout": 30
+  },
+  "retry_policy": {
+    "max_retries": 3,
+    "backoff": 2.0
+  },
+  "logging": {
+    "level": "INFO",
+    "format": "%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+    "date_format": "%Y-%m-%d %H:%M:%S",
+    "console_output": true,
+    "file_output": false,
+    "file_path": "workflow.log",
+    "max_file_size": "10MB",
+    "backup_count": 5
+  }
+}

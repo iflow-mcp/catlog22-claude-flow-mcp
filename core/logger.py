@@ -1,0 +1,313 @@
+#!/usr/bin/env python3
+"""
+Centralized Logging System for Claude Flow v2
+Provides comprehensive logging with multiple levels and debug support
+"""
+
+import logging
+import sys
+import os
+from typing import Optional, Dict, Any
+from pathlib import Path
+from datetime import datetime
+import threading
+
+
+class FlowLogger:
+    """Centralized logger for workflow system"""
+    
+    _instance = None
+    _lock = threading.Lock()
+    
+    def __new__(cls):
+        if cls._instance is None:
+            with cls._lock:
+                if cls._instance is None:
+                    cls._instance = super().__new__(cls)
+        return cls._instance
+    
+    def __init__(self):
+        if hasattr(self, '_initialized'):
+            return
+        self._initialized = True
+        
+        self.logger = logging.getLogger('claude_flow')
+        self.logger.setLevel(logging.DEBUG)
+        
+        # Prevent duplicate handlers
+        if not self.logger.handlers:
+            self._setup_default_handler()
+        
+        self._debug_enabled = False
+        self._log_file = None
+        self._context = {}
+    
+    def _setup_default_handler(self):
+        """Setup default console handler"""
+        handler = logging.StreamHandler(sys.stdout)
+        handler.setLevel(logging.INFO)
+        
+        formatter = logging.Formatter(
+            '%(asctime)s [%(levelname)s] %(name)s: %(message)s',
+            datefmt='%Y-%m-%d %H:%M:%S'
+        )
+        handler.setFormatter(formatter)
+        self.logger.addHandler(handler)
+    
+    def configure(self, debug: bool = False, log_file: Optional[str] = None, 
+                  log_level: str = 'INFO', context: Dict[str, Any] = None):
+        """Configure logger settings"""
+        self._debug_enabled = debug
+        self._log_file = log_file
+        self._context = context or {}
+        
+        # Clear existing handlers
+        self.logger.handlers.clear()
+        
+        # Set log level
+        level = getattr(logging, log_level.upper(), logging.INFO)
+        self.logger.setLevel(level)
+        
+        # Console handler
+        console_handler = logging.StreamHandler(sys.stdout)
+        console_level = logging.DEBUG if debug else level
+        console_handler.setLevel(console_level)
+        
+        # Enhanced formatter for debug mode
+        if debug:
+            formatter = logging.Formatter(
+                '%(asctime)s.%(msecs)03d [%(levelname)8s] %(name)s:%(funcName)s:%(lineno)d - %(message)s',
+                datefmt='%H:%M:%S'
+            )
+        else:
+            formatter = logging.Formatter(
+                '%(asctime)s [%(levelname)s] %(message)s',
+                datefmt='%H:%M:%S'
+            )
+        
+        console_handler.setFormatter(formatter)
+        self.logger.addHandler(console_handler)
+        
+        # File handler if specified
+        if log_file:
+            self._setup_file_handler(log_file, level)
+        
+        self.debug(f"Logger configured: debug={debug}, level={log_level}, file={log_file}")
+    
+    def _setup_file_handler(self, log_file: str, level: int):
+        """Setup file handler for logging"""
+        try:
+            log_path = Path(log_file)
+            log_path.parent.mkdir(parents=True, exist_ok=True)
+            
+            file_handler = logging.FileHandler(log_path, mode='a', encoding='utf-8')
+            file_handler.setLevel(level)
+            
+            # Detailed formatter for file output
+            formatter = logging.Formatter(
+                '%(asctime)s.%(msecs)03d [%(levelname)8s] %(name)s:%(module)s:%(funcName)s:%(lineno)d - %(message)s',
+                datefmt='%Y-%m-%d %H:%M:%S'
+            )
+            file_handler.setFormatter(formatter)
+            self.logger.addHandler(file_handler)
+            
+        except Exception as e:
+            self.error(f"Failed to setup file handler: {e}")
+    
+    def set_context(self, **kwargs):
+        """Set logging context variables"""
+        self._context.update(kwargs)
+    
+    def clear_context(self):
+        """Clear logging context"""
+        self._context.clear()
+    
+    def _format_message(self, message: str) -> str:
+        """Format message with context"""
+        if not self._context:
+            return message
+        
+        context_str = " | ".join(f"{k}={v}" for k, v in self._context.items())
+        return f"[{context_str}] {message}"
+    
+    # Logging methods with context support
+    def debug(self, message: str, **kwargs):
+        """Log debug message"""
+        if self._debug_enabled or self.logger.isEnabledFor(logging.DEBUG):
+            formatted_msg = self._format_message(message)
+            self.logger.debug(formatted_msg, **kwargs)
+    
+    def info(self, message: str, **kwargs):
+        """Log info message"""
+        formatted_msg = self._format_message(message)
+        self.logger.info(formatted_msg, **kwargs)
+    
+    def warning(self, message: str, **kwargs):
+        """Log warning message"""
+        formatted_msg = self._format_message(message)
+        self.logger.warning(formatted_msg, **kwargs)
+    
+    def error(self, message: str, **kwargs):
+        """Log error message"""
+        formatted_msg = self._format_message(message)
+        self.logger.error(formatted_msg, **kwargs)
+    
+    def critical(self, message: str, **kwargs):
+        """Log critical message"""
+        formatted_msg = self._format_message(message)
+        self.logger.critical(formatted_msg, **kwargs)
+    
+    def exception(self, message: str, **kwargs):
+        """Log exception with traceback"""
+        formatted_msg = self._format_message(message)
+        self.logger.exception(formatted_msg, **kwargs)
+    
+    # Workflow-specific logging methods
+    def step_start(self, step_name: str, step_type: str = None, **details):
+        """Log step start"""
+        step_info = f"step={step_name}"
+        if step_type:
+            step_info += f", type={step_type}"
+        
+        details_str = ", ".join(f"{k}={v}" for k, v in details.items()) if details else ""
+        if details_str:
+            step_info += f", {details_str}"
+        
+        self.info(f"🚀 Starting step: {step_name}")
+        if self._debug_enabled:
+            self.debug(f"Step details: {step_info}")
+    
+    def step_success(self, step_name: str, duration: float = None, output_type: str = None):
+        """Log step success"""
+        message = f"✅ Step completed: {step_name}"
+        if duration is not None:
+            message += f" ({duration:.2f}s)"
+        if output_type:
+            message += f" -> {output_type}"
+        
+        self.info(message)
+    
+    def step_failure(self, step_name: str, error: str, duration: float = None):
+        """Log step failure"""
+        message = f"❌ Step failed: {step_name}"
+        if duration is not None:
+            message += f" (after {duration:.2f}s)"
+        
+        self.error(message)
+        if self._debug_enabled:
+            self.debug(f"Failure details: {error}")
+    
+    def step_skip(self, step_name: str, reason: str = None):
+        """Log step skip"""
+        message = f"⏭️ Step skipped: {step_name}"
+        if reason:
+            message += f" - {reason}"
+        
+        self.info(message)
+    
+    def workflow_start(self, workflow_name: str, total_steps: int = None):
+        """Log workflow start"""
+        message = f"🎯 Starting workflow: {workflow_name}"
+        if total_steps is not None:
+            message += f" ({total_steps} steps)"
+        
+        self.info(message)
+    
+    def workflow_complete(self, workflow_name: str, success: bool, duration: float = None, 
+                         successful_steps: int = None, failed_steps: int = None):
+        """Log workflow completion"""
+        status = "✅ COMPLETED" if success else "❌ FAILED"
+        message = f"{status}: {workflow_name}"
+        
+        if duration is not None:
+            message += f" ({duration:.2f}s)"
+        
+        if successful_steps is not None and failed_steps is not None:
+            message += f" - Success: {successful_steps}, Failed: {failed_steps}"
+        
+        if success:
+            self.info(message)
+        else:
+            self.error(message)
+    
+    def validation_error(self, component: str, error: str):
+        """Log validation error"""
+        self.error(f"🔍 Validation failed: {component} - {error}")
+    
+    def retry_attempt(self, step_name: str, attempt: int, max_attempts: int, delay: float = None):
+        """Log retry attempt"""
+        message = f"🔄 Retry {attempt}/{max_attempts}: {step_name}"
+        if delay:
+            message += f" (waiting {delay}s)"
+        
+        self.warning(message)
+    
+    def save_debug_summary(self, filepath: str = None):
+        """Save debug information summary to file"""
+        if not filepath:
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            filepath = f"workflow_debug_{timestamp}.log"
+        
+        try:
+            with open(filepath, 'w', encoding='utf-8') as f:
+                f.write(f"# Claude Flow Debug Summary\n")
+                f.write(f"# Generated: {datetime.now().isoformat()}\n")
+                f.write(f"# Debug enabled: {self._debug_enabled}\n")
+                f.write(f"# Log file: {self._log_file}\n\n")
+                
+                if self._context:
+                    f.write("## Context Variables:\n")
+                    for key, value in self._context.items():
+                        f.write(f"  {key}: {value}\n")
+                    f.write("\n")
+                
+                f.write("## Log Configuration:\n")
+                f.write(f"  Level: {self.logger.level}\n")
+                f.write(f"  Handlers: {len(self.logger.handlers)}\n")
+                for i, handler in enumerate(self.logger.handlers):
+                    f.write(f"    {i}: {type(handler).__name__} (level={handler.level})\n")
+            
+            self.info(f"Debug summary saved to: {filepath}")
+            return filepath
+            
+        except Exception as e:
+            self.error(f"Failed to save debug summary: {e}")
+            return None
+
+
+# Global logger instance
+logger = FlowLogger()
+
+# Convenience functions for direct import
+def configure_logging(debug: bool = False, log_file: Optional[str] = None, 
+                     log_level: str = 'INFO', context: Dict[str, Any] = None):
+    """Configure the global logger"""
+    logger.configure(debug=debug, log_file=log_file, log_level=log_level, context=context)
+
+def get_logger() -> FlowLogger:
+    """Get the global logger instance"""
+    return logger
+
+def debug(message: str, **kwargs):
+    """Log debug message"""
+    logger.debug(message, **kwargs)
+
+def info(message: str, **kwargs):
+    """Log info message"""
+    logger.info(message, **kwargs)
+
+def warning(message: str, **kwargs):
+    """Log warning message"""
+    logger.warning(message, **kwargs)
+
+def error(message: str, **kwargs):
+    """Log error message"""
+    logger.error(message, **kwargs)
+
+def critical(message: str, **kwargs):
+    """Log critical message"""
+    logger.critical(message, **kwargs)
+
+def exception(message: str, **kwargs):
+    """Log exception with traceback"""
+    logger.exception(message, **kwargs)

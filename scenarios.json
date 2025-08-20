@@ -1,0 +1,242 @@
+{
+  "code_review": {
+    "workspace_struct": "analyze:[input_path]",
+    "claude_docs": "pack_claude_md",
+    "source_code": "pack:[input_path]",
+    "review_result": {
+      "executor": "claude",
+      "content": "请进行全面的代码审查。\n\n代码结构分析:\n[workspace_struct]\n\n项目文档内容:\n[claude_docs.content]\n\n请重点关注:\n1. 代码质量和架构设计\n2. 潜在的安全问题\n3. 性能优化建议\n4. 最佳实践遵循情况\n5. 代码可维护性",
+      "params": "--permission-mode plan --output-format markdown"
+    }
+  },
+
+  "security_audit": {
+    "structure": "analyze:[input_path]",
+    "config_files": "pack:./config",
+    "env_files": "pack:.env*",
+    "security_check": {
+      "executor": "claude",
+      "content": "执行安全审计分析。\n\n代码结构:\n[structure]\n\n配置文件内容:\n[config_files]\n\n环境文件:\n[env_files]\n\n请检查:\n1. 敏感信息泄露（API密钥、密码等）\n2. 输入验证和SQL注入风险\n3. 身份认证和授权机制\n4. 数据加密和传输安全\n5. 依赖包安全漏洞\n6. 配置文件安全设置",
+      "params": "--allowedTools Read,Grep,WebSearch --permission-mode plan"
+    },
+    "vulnerability_report": {
+      "executor": "gemini", 
+      "content": "基于安全检查结果生成漏洞报告:\n[security_check.stdout]\n\n请提供:\n1. 安全风险等级评估\n2. 具体修复建议\n3. 最佳安全实践推荐",
+      "params": "-y --debug"
+    }
+  },
+
+  "performance_analysis": {
+    "codebase_structure": "analyze:[input_path]",
+    "large_files": "pack:[input_path]",
+    "performance_review": {
+      "executor": "claude",
+      "content": "进行性能分析。\n\n代码库结构:\n[codebase_structure]\n\n主要代码文件:\n[large_files]\n\n请分析:\n1. 代码复杂度和执行效率\n2. 内存使用优化机会\n3. 数据库查询优化\n4. 算法和数据结构优化\n5. 并发和异步处理\n6. 缓存策略建议",
+      "params": "--permission-mode plan --model claude-opus-4"
+    },
+    "optimization_suggestions": {
+      "executor": "gemini",
+      "content": "基于性能分析结果，提供优化建议:\n[performance_review.stdout]\n\n包括:\n1. 关键性能瓶颈识别\n2. 具体优化实施方案\n3. 性能监控建议\n4. 基准测试策略",
+      "params": "--all-files"
+    }
+  },
+
+  "test_coverage": {
+    "src_analysis": "analyze:src/",
+    "test_analysis": "analyze:tests/",
+    "test_files": "pack:tests/",
+    "coverage_assessment": {
+      "executor": "claude",
+      "content": "分析测试覆盖率。\n\n源代码结构:\n[src_analysis]\n\n测试代码结构:\n[test_analysis]\n\n测试文件内容:\n[test_files]\n\n请评估:\n1. 当前测试覆盖率情况\n2. 缺失测试的关键功能\n3. 测试质量和有效性\n4. 测试架构和组织\n5. 边界和异常情况测试",
+      "params": "--permission-mode plan"
+    },
+    "missing_tests": {
+      "executor": "gemini",
+      "content": "基于覆盖率分析，生成缺失测试清单:\n[coverage_assessment.stdout]\n\n提供:\n1. 优先级排序的测试需求\n2. 测试用例模板和示例\n3. 测试数据准备建议\n4. 自动化测试策略",
+      "params": "-y"
+    }
+  },
+
+  "documentation_review": {
+    "project_structure": "analyze:.",
+    "docs_content": "pack_claude_md",
+    "readme_files": "pack:README*",
+    "api_docs": "pack:docs/",
+    "doc_assessment": {
+      "executor": "claude",
+      "content": "评估项目文档质量。\n\n项目结构:\n[project_structure]\n\nClaude文档:\n[docs_content]\n\nREADME文件:\n[readme_files]\n\nAPI文档:\n[api_docs]\n\n请评估:\n1. 文档完整性和准确性\n2. 用户友好性和易读性\n3. 安装和使用说明清晰度\n4. API文档的详细程度\n5. 示例代码的实用性\n6. 维护和更新状态",
+      "params": "--permission-mode plan --output-format markdown"
+    },
+    "improvement_plan": {
+      "executor": "gemini",
+      "content": "基于文档评估，制定改进计划:\n[doc_assessment.stdout]\n\n包括:\n1. 文档改进优先级\n2. 内容补充建议\n3. 结构重组方案\n4. 维护流程建议",
+      "params": "--all-files"
+    }
+  },
+
+  "dependency_analysis": {
+    "package_files": "pack:package.json,requirements.txt,Cargo.toml,go.mod,pom.xml",
+    "lock_files": "pack:package-lock.json,poetry.lock,Cargo.lock,go.sum",
+    "dependency_review": {
+      "executor": "claude",
+      "content": "分析项目依赖。\n\n包管理文件:\n[package_files]\n\n锁定文件:\n[lock_files]\n\n请分析:\n1. 依赖包的必要性和合理性\n2. 版本管理和兼容性\n3. 安全漏洞风险\n4. 许可证合规性\n5. 依赖更新策略\n6. 依赖优化建议",
+      "params": "--permission-mode plan --allowedTools WebSearch"
+    },
+    "security_scan": {
+      "executor": "gemini",
+      "content": "基于依赖分析，执行安全扫描:\n[dependency_review.stdout]\n\n重点检查:\n1. 已知漏洞数据库匹配\n2. 过时依赖风险评估\n3. 许可证冲突检查\n4. 更新路径建议",
+      "params": "-y --debug"
+    }
+  },
+
+  "comprehensive_analysis": {
+    "full_structure": "analyze:.",
+    "documentation": "pack_claude_md",
+    "config_analysis": "pack:config/,*.config.*,*.env*",
+    "initial_assessment": {
+      "executor": "claude",
+      "content": "项目全面分析 - 初步评估。\n\n完整项目结构:\n[full_structure]\n\n项目文档:\n[documentation]\n\n配置文件:\n[config_analysis]\n\n请提供:\n1. 项目整体架构评估\n2. 技术栈分析\n3. 代码质量初步判断\n4. 潜在问题识别\n5. 改进方向建议",
+      "params": "--permission-mode plan --model claude-opus-4"
+    },
+    "detailed_code_review": {
+      "executor": "claude",
+      "content": "基于初步评估，进行详细代码审查:\n[initial_assessment.stdout]\n\n请深入分析:\n1. 关键模块代码质量\n2. 架构设计合理性\n3. 性能和安全问题\n4. 最佳实践遵循\n5. 重构建议",
+      "params": "--permission-mode plan --allowedTools Read,Grep,WebSearch"
+    },
+    "final_recommendations": {
+      "executor": "gemini",
+      "content": "综合所有分析结果，提供最终建议:\n\n初步评估:\n[initial_assessment.stdout]\n\n详细审查:\n[detailed_code_review.stdout]\n\n请提供:\n1. 优先级排序的改进计划\n2. 实施时间线建议\n3. 资源需求评估\n4. 风险评估和缓解策略\n5. 长期维护建议",
+      "params": "--all-files --debug"
+    }
+  },
+
+  "quick_scan": {
+    "structure": "analyze:[input_path]",
+    "key_files": "pack:[input_path]",
+    "rapid_review": {
+      "executor": "claude",
+      "content": "快速项目扫描。\n\n项目结构:\n[structure.summary]\n\n关键文件:\n[key_files.metadata]\n\n请快速评估:\n1. 项目规模和复杂度\n2. 主要技术栈\n3. 明显的问题或风险\n4. 进一步分析建议",
+      "params": "--permission-mode acceptEdits --max-turns 1"
+    }
+  },
+
+  "custom_analysis": {
+    "target_analysis": "analyze:[target_path]",
+    "related_docs": "pack_claude_md",
+    "custom_review": {
+      "executor": "claude",
+      "content": "自定义分析任务。\n\n目标分析结果:\n[target_analysis]\n\n相关文档:\n[related_docs]\n\n请根据用户需求进行针对性分析。",
+      "params": "--permission-mode plan"
+    }
+  },
+
+  "agent_demo": {
+    "project_analysis": "analyze:[input_path]",
+    "code_review_task": {
+      "executor": "claude",
+      "content": "[agent:code-review.prompt]\n\n代码结构分析: [project_analysis]\n\n请按照以下重点进行审查: [agent:code-review.focus]",
+      "params": "[agent:code-review.params]"
+    },
+    "development_task": {
+      "executor": "claude", 
+      "content": "[agent:code-developer.prompt]\n\n基于代码审查结果: [code_review_task.stdout]\n\n使用工具: [agent:code-developer.tools]",
+      "params": "[agent:code-developer.params]"
+    },
+    "final_summary": {
+      "executor": "claude",
+      "content": "总结报告 - Agent定义演示\n\n代码审查代理类型: [agent:code-review.type]\n代码审查描述: [agent:code-review.description]\n\n开发代理类型: [agent:code-developer.type]\n开发代理描述: [agent:code-developer.description]\n\n请基于以上信息生成完整的项目评估报告。",
+      "params": "--output-format markdown"
+    }
+  },
+
+  "security_with_agents": {
+    "structure_scan": "analyze:.",
+    "config_files": "pack:config/",
+    "security_audit": {
+      "executor": "claude",
+      "content": "[agent:security-audit.prompt]\n\n项目结构: [structure_scan.summary]\n配置文件: [config_files]\n\n安全检查清单: [agent:security-audit.checklist]\n关注领域: [agent:security-audit.focus]",
+      "params": "[agent:security-audit.params]"
+    },
+    "performance_analysis": {
+      "executor": "gemini",
+      "content": "[agent:performance-optimizer.prompt]\n\n基于安全审计: [security_audit.stdout]\n\n性能指标: [agent:performance-optimizer.metrics]\n分析重点: [agent:performance-optimizer.focus]",
+      "params": "-y --debug"
+    }
+  },
+
+  "documentation_with_agents": {
+    "project_scan": "analyze:.",
+    "existing_docs": "pack_claude_md",
+    "doc_generation": {
+      "executor": "claude",
+      "content": "[agent:documentation.prompt]\n\n项目信息: [project_scan]\n现有文档: [existing_docs.content]\n\n文档类型: [agent:documentation.focus]\n模板参考: [agent:documentation.templates]",
+      "params": "[agent:documentation.params]"
+    },
+    "test_coverage_analysis": {
+      "executor": "claude",
+      "content": "[agent:test-coverage.prompt]\n\n基于文档生成结果: [doc_generation.stdout]\n\n测试类型: [agent:test-coverage.coverage_types]\n关注领域: [agent:test-coverage.focus]",
+      "params": "[agent:test-coverage.params]"
+    }
+  },
+
+  "refactoring_workflow": {
+    "code_analysis": "analyze:src/",
+    "refactoring_assessment": {
+      "executor": "claude",
+      "content": "[agent:refactoring.prompt]\n\n代码结构: [code_analysis]\n\n重构模式: [agent:refactoring.patterns]\n关注领域: [agent:refactoring.focus]",
+      "params": "[agent:refactoring.params]"
+    },
+    "improvement_implementation": {
+      "executor": "claude",
+      "content": "[agent:code-developer.prompt]\n\n基于重构建议: [refactoring_assessment.stdout]\n\n开发重点: [agent:code-developer.focus]",
+      "params": "[agent:code-developer.params]"
+    }
+  },
+
+  "ui_design_workflow": {
+    "component_scan": "analyze:components/",
+    "design_review": {
+      "executor": "claude",
+      "content": "[agent:ui-designer.prompt]\n\n组件结构: [component_scan]\n\n设计重点: [agent:ui-designer.focus]",
+      "params": "[agent:ui-designer.params]"
+    },
+    "style_configuration": {
+      "executor": "claude",
+      "content": "[agent:output-style.prompt]\n\n基于设计审查: [design_review.stdout]\n\n配置重点: [agent:output-style.focus]",
+      "params": "[agent:output-style.params]"
+    }
+  },
+
+  "configuration_setup": {
+    "current_config": "pack:.claude/",
+    "statusline_setup": {
+      "executor": "claude",
+      "content": "[agent:statusline-setup.prompt]\n\n当前配置: [current_config]\n\n配置重点: [agent:statusline-setup.focus]\n可用工具: [agent:statusline-setup.tools]",
+      "params": "[agent:statusline-setup.params]"
+    }
+  },
+
+  "comprehensive_agent_demo": {
+    "project_overview": "analyze:.",
+    "planning_phase": {
+      "executor": "claude",
+      "content": "[agent:planning.prompt]\n\n项目概览: [project_overview.summary]\n\n规划重点: [agent:planning.focus]",
+      "params": "[agent:planning.params]"
+    },
+    "security_check": {
+      "executor": "claude",
+      "content": "[agent:security-audit.prompt]\n\n基于规划: [planning_phase.stdout]\n\n安全清单: [agent:security-audit.checklist]",
+      "params": "[agent:security-audit.params]"
+    },
+    "performance_review": {
+      "executor": "gemini",
+      "content": "[agent:performance-optimizer.prompt]\n\n安全审查结果: [security_check.stdout]\n\n性能指标: [agent:performance-optimizer.metrics]",
+      "params": "-y --all-files"
+    },
+    "final_coordination": {
+      "executor": "claude",
+      "content": "[agent:boomerang.prompt]\n\n整合所有阶段结果:\n规划: [planning_phase.stdout]\n安全: [security_check.stdout]\n性能: [performance_review.stdout]\n\n协调重点: [agent:boomerang.focus]",
+      "params": "[agent:boomerang.params]"
+    }
+  }
+}

@@ -1,0 +1,215 @@
+{
+  "parallel_analysis": {
+    "name": "并行代码分析",
+    "description": "并行分析源码、测试、文档",
+    "steps": [
+      {
+        "type": "parallel",
+        "name": "parallel_scan",
+        "max_concurrent": 3,
+        "steps": [
+          {
+            "type": "toolkit",
+            "name": "analyze_src",
+            "method": "analyze",
+            "params": "[input_path]/src"
+          },
+          {
+            "type": "toolkit", 
+            "name": "analyze_tests",
+            "method": "analyze",
+            "params": "[input_path]/tests"
+          },
+          {
+            "type": "toolkit",
+            "name": "analyze_docs", 
+            "method": "analyze",
+            "params": "[input_path]/docs"
+          }
+        ]
+      },
+      {
+        "type": "toolkit",
+        "name": "pack_results",
+        "method": "pack_claude_md"
+      },
+      {
+        "type": "cli",
+        "name": "generate_report",
+        "executor": "claude",
+        "content": "基于并行分析结果生成报告:\n\n源码分析: [analyze_src]\n测试分析: [analyze_tests]\n文档分析: [analyze_docs]\n\n请生成综合分析报告。",
+        "params": "--permission-mode plan --output-format markdown"
+      }
+    ]
+  },
+
+  "conditional_review": {
+    "name": "条件代码审查",
+    "description": "根据代码规模选择审查深度",
+    "steps": [
+      {
+        "type": "toolkit",
+        "name": "scan_project",
+        "method": "analyze",
+        "params": "[input_path]"
+      },
+      {
+        "type": "conditional",
+        "name": "choose_review_depth",
+        "condition": "[func:len(scan_project.files)] > 50",
+        "true_step": {
+          "type": "cli",
+          "name": "deep_review",
+          "executor": "claude", 
+          "content": "大型项目深度代码审查:\n\n项目结构: [scan_project]\n\n请进行全面的架构分析和深度代码审查，包括:\n1. 架构设计评估\n2. 代码质量分析\n3. 性能优化建议\n4. 安全性审查\n5. 可维护性评估",
+          "params": "--permission-mode plan --allowedTools Read,Grep,WebSearch"
+        },
+        "false_step": {
+          "type": "cli",
+          "name": "quick_review",
+          "executor": "claude",
+          "content": "小型项目快速代码审查:\n\n项目结构: [scan_project]\n\n请进行快速代码审查，重点关注:\n1. 基本代码质量\n2. 明显的问题或改进点\n3. 最佳实践建议",
+          "params": "--permission-mode plan"
+        }
+      }
+    ]
+  },
+
+  "comprehensive_security_audit": {
+    "name": "全面安全审计",
+    "description": "多阶段安全分析流程",
+    "steps": [
+      {
+        "type": "parallel",
+        "name": "parallel_security_scan",
+        "max_concurrent": 4,
+        "steps": [
+          {
+            "type": "toolkit",
+            "name": "scan_config",
+            "method": "pack",
+            "params": "./config"
+          },
+          {
+            "type": "toolkit",
+            "name": "scan_env",
+            "method": "pack", 
+            "params": ".env*"
+          },
+          {
+            "type": "toolkit",
+            "name": "scan_dependencies",
+            "method": "pack",
+            "params": "package*.json|requirements*.txt|Cargo.toml|go.mod"
+          },
+          {
+            "type": "toolkit",
+            "name": "scan_code",
+            "method": "analyze",
+            "params": "[input_path]"
+          }
+        ]
+      },
+      {
+        "type": "conditional",
+        "name": "check_sensitive_files",
+        "condition": "[func:len(scan_env.content)] > 0",
+        "true_step": {
+          "type": "cli",
+          "name": "env_security_check",
+          "executor": "claude",
+          "content": "发现环境配置文件，进行安全检查:\n\n环境文件内容: [scan_env]\n\n请检查是否存在:\n1. 硬编码的API密钥\n2. 数据库密码泄露\n3. 其他敏感信息暴露",
+          "params": "--permission-mode plan"
+        }
+      },
+      {
+        "type": "cli",
+        "name": "comprehensive_security_analysis",
+        "executor": "claude",
+        "content": "全面安全审计分析:\n\n代码结构: [scan_code]\n配置文件: [scan_config]\n依赖文件: [scan_dependencies]\n环境检查: [env_security_check]\n\n请进行全面的安全分析，包括:\n1. OWASP Top 10 漏洞检查\n2. 依赖包安全漏洞\n3. 配置安全问题\n4. 代码安全最佳实践\n5. 数据保护合规性",
+        "params": "--permission-mode plan --allowedTools Read,Grep,WebSearch"
+      }
+    ]
+  },
+
+  "smart_refactoring_plan": {
+    "name": "智能重构规划",
+    "description": "分析代码质量并制定重构计划",
+    "steps": [
+      {
+        "type": "toolkit",
+        "name": "analyze_structure",
+        "method": "analyze",
+        "params": "[input_path]"
+      },
+      {
+        "type": "script",
+        "name": "calculate_complexity",
+        "code": "import re\n\n# 分析代码复杂度\nfiles = context.get('analyze_structure.files', [])\ntotal_lines = sum(f.get('lines', 0) for f in files)\navg_function_length = total_lines / max(len(files), 1)\n\n# 设置重构优先级\nif total_lines > 5000:\n    priority = 'high'\nelif total_lines > 1000:\n    priority = 'medium' \nelse:\n    priority = 'low'\n\ncontext.set('complexity_metrics', {\n    'total_lines': total_lines,\n    'avg_function_length': avg_function_length,\n    'refactor_priority': priority\n})"
+      },
+      {
+        "type": "conditional", 
+        "name": "choose_refactor_strategy",
+        "condition": "[complexity_metrics.refactor_priority] == 'high'",
+        "true_step": {
+          "type": "cli",
+          "name": "deep_refactor_plan",
+          "executor": "claude",
+          "content": "大型项目重构规划:\n\n项目结构: [analyze_structure]\n复杂度指标: [complexity_metrics]\n\n请制定详细的重构计划:\n1. 架构重构优先级\n2. 模块拆分建议\n3. 技术债务清理\n4. 分阶段实施计划\n5. 风险评估和缓解",
+          "params": "--permission-mode plan"
+        },
+        "false_step": {
+          "type": "cli",
+          "name": "simple_refactor_suggestions",
+          "executor": "claude", 
+          "content": "代码改进建议:\n\n项目结构: [analyze_structure]\n复杂度指标: [complexity_metrics]\n\n请提供具体的代码改进建议:\n1. 代码质量提升\n2. 结构优化建议\n3. 最佳实践应用",
+          "params": "--permission-mode plan"
+        }
+      }
+    ]
+  },
+
+  "performance_optimization": {
+    "name": "性能优化分析",
+    "description": "系统化性能分析和优化建议",
+    "steps": [
+      {
+        "type": "parallel",
+        "name": "performance_analysis",
+        "max_concurrent": 3,
+        "steps": [
+          {
+            "type": "toolkit",
+            "name": "analyze_code_perf",
+            "method": "analyze", 
+            "params": "[input_path]"
+          },
+          {
+            "type": "toolkit",
+            "name": "check_configs",
+            "method": "pack",
+            "params": "./config|./settings"
+          },
+          {
+            "type": "toolkit",
+            "name": "check_deps",
+            "method": "pack", 
+            "params": "package*.json|requirements*.txt|Cargo.toml"
+          }
+        ]
+      },
+      {
+        "type": "script",
+        "name": "analyze_bottlenecks",
+        "code": "# 分析性能瓶颈\ncode_analysis = context.get('analyze_code_perf', {})\nfiles = code_analysis.get('files', [])\n\n# 寻找潜在性能问题\nbottlenecks = []\nfor file_info in files:\n    file_path = file_info.get('path', '')\n    if any(keyword in file_path.lower() for keyword in ['db', 'database', 'query']):\n        bottlenecks.append({'type': 'database', 'file': file_path})\n    elif any(keyword in file_path.lower() for keyword in ['api', 'request', 'http']):\n        bottlenecks.append({'type': 'network', 'file': file_path})\n    elif file_info.get('lines', 0) > 500:\n        bottlenecks.append({'type': 'complexity', 'file': file_path})\n\ncontext.set('performance_bottlenecks', bottlenecks)"
+      },
+      {
+        "type": "cli",
+        "name": "performance_recommendations",
+        "executor": "claude",
+        "content": "性能优化分析报告:\n\n代码分析: [analyze_code_perf]\n配置检查: [check_configs]\n依赖分析: [check_deps]\n瓶颈分析: [performance_bottlenecks]\n\n请提供性能优化建议:\n1. 代码层面优化\n2. 架构层面改进\n3. 数据库优化\n4. 缓存策略\n5. 资源使用优化\n6. 具体实施步骤",
+        "params": "--permission-mode plan --allowedTools Read,Grep,WebSearch"
+      }
+    ]
+  }
+}

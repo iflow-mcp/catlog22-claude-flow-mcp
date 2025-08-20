@@ -1,0 +1,292 @@
+#!/usr/bin/env python3
+"""
+执行器策略实现
+实现各种类型的命令执行器
+"""
+
+import subprocess
+import time
+import json
+from typing import Dict, Any, Optional
+from .interfaces import ExecutorStrategy, ExecutionContext, StepResult, StepStatus
+
+
+class ClaudeExecutor(ExecutorStrategy):
+    """Claude CLI执行器"""
+    
+    def can_handle(self, executor_type: str) -> bool:
+        return executor_type.lower() in ['claude', 'claude-cli']
+    
+    def execute(self, command: str, params: str = "", context: ExecutionContext = None) -> StepResult:
+        """执行Claude CLI命令"""
+        start_time = time.time()
+        
+        try:
+            # 构建完整命令
+            if command:
+                full_command = f'claude -p "{self._escape_quotes(command)}" {params}'.strip()
+            else:
+                full_command = f'claude {params}'.strip()
+            
+            # 执行命令
+            result = self._execute_system_command(full_command)
+            duration = time.time() - start_time
+            
+            if result['success']:
+                return StepResult(
+                    status=StepStatus.COMPLETED,
+                    output=result,
+                    duration=duration
+                )
+            else:
+                return StepResult(
+                    status=StepStatus.FAILED,
+                    error=result.get('error', result.get('stderr', 'Unknown error')),
+                    duration=duration
+                )
+                
+        except Exception as e:
+            duration = time.time() - start_time
+            return StepResult(
+                status=StepStatus.FAILED,
+                error=str(e),
+                duration=duration
+            )
+    
+    def _escape_quotes(self, text: str) -> str:
+        """转义引号"""
+        return text.replace('"', '\\"').replace("'", "\\'")
+    
+    def _execute_system_command(self, command: str) -> Dict[str, Any]:
+        """执行系统命令"""
+        try:
+            result = subprocess.run(
+                command,
+                shell=True,
+                capture_output=True,
+                text=True,
+                timeout=300,  # 5分钟超时
+                encoding='utf-8',
+                errors='replace'
+            )
+            
+            return {
+                'command': command,
+                'stdout': result.stdout,
+                'stderr': result.stderr,
+                'returncode': result.returncode,
+                'success': result.returncode == 0
+            }
+            
+        except subprocess.TimeoutExpired:
+            return {
+                'command': command,
+                'error': 'Command timeout (5 minutes)',
+                'returncode': -1,
+                'success': False
+            }
+        except Exception as e:
+            return {
+                'command': command,
+                'error': str(e),
+                'returncode': -1,
+                'success': False
+            }
+
+
+class GeminiExecutor(ExecutorStrategy):
+    """Gemini CLI执行器"""
+    
+    def can_handle(self, executor_type: str) -> bool:
+        return executor_type.lower() in ['gemini', 'gemini-cli']
+    
+    def execute(self, command: str, params: str = "", context: ExecutionContext = None) -> StepResult:
+        """执行Gemini CLI命令"""
+        start_time = time.time()
+        
+        try:
+            # 构建完整命令
+            if command:
+                full_command = f'gemini -p "{self._escape_quotes(command)}" {params}'.strip()
+            else:
+                full_command = f'gemini {params}'.strip()
+            
+            # 执行命令
+            result = self._execute_system_command(full_command)
+            duration = time.time() - start_time
+            
+            if result['success']:
+                return StepResult(
+                    status=StepStatus.COMPLETED,
+                    output=result,
+                    duration=duration
+                )
+            else:
+                return StepResult(
+                    status=StepStatus.FAILED,
+                    error=result.get('error', result.get('stderr', 'Unknown error')),
+                    duration=duration
+                )
+                
+        except Exception as e:
+            duration = time.time() - start_time
+            return StepResult(
+                status=StepStatus.FAILED,
+                error=str(e),
+                duration=duration
+            )
+    
+    def _escape_quotes(self, text: str) -> str:
+        """转义引号"""
+        return text.replace('"', '\\"').replace("'", "\\'")
+    
+    def _execute_system_command(self, command: str) -> Dict[str, Any]:
+        """执行系统命令"""
+        try:
+            result = subprocess.run(
+                command,
+                shell=True,
+                capture_output=True,
+                text=True,
+                timeout=300,  # 5分钟超时
+                encoding='utf-8',
+                errors='replace'
+            )
+            
+            return {
+                'command': command,
+                'stdout': result.stdout,
+                'stderr': result.stderr,
+                'returncode': result.returncode,
+                'success': result.returncode == 0
+            }
+            
+        except subprocess.TimeoutExpired:
+            return {
+                'command': command,
+                'error': 'Command timeout (5 minutes)',
+                'returncode': -1,
+                'success': False
+            }
+        except Exception as e:
+            return {
+                'command': command,
+                'error': str(e),
+                'returncode': -1,
+                'success': False
+            }
+
+
+class SystemExecutor(ExecutorStrategy):
+    """系统命令执行器"""
+    
+    def can_handle(self, executor_type: str) -> bool:
+        return executor_type.lower() in ['system', 'shell', 'bash', 'cmd']
+    
+    def execute(self, command: str, params: str = "", context: ExecutionContext = None) -> StepResult:
+        """执行系统命令"""
+        start_time = time.time()
+        
+        try:
+            # 构建完整命令
+            full_command = f'{command} {params}'.strip()
+            
+            # 执行命令
+            result = self._execute_system_command(full_command)
+            duration = time.time() - start_time
+            
+            if result['success']:
+                return StepResult(
+                    status=StepStatus.COMPLETED,
+                    output=result,
+                    duration=duration
+                )
+            else:
+                return StepResult(
+                    status=StepStatus.FAILED,
+                    error=result.get('error', result.get('stderr', 'Unknown error')),
+                    duration=duration
+                )
+                
+        except Exception as e:
+            duration = time.time() - start_time
+            return StepResult(
+                status=StepStatus.FAILED,
+                error=str(e),
+                duration=duration
+            )
+    
+    def _execute_system_command(self, command: str) -> Dict[str, Any]:
+        """执行系统命令"""
+        try:
+            result = subprocess.run(
+                command,
+                shell=True,
+                capture_output=True,
+                text=True,
+                timeout=300,  # 5分钟超时
+                encoding='utf-8',
+                errors='replace'
+            )
+            
+            return {
+                'command': command,
+                'stdout': result.stdout,
+                'stderr': result.stderr,
+                'returncode': result.returncode,
+                'success': result.returncode == 0
+            }
+            
+        except subprocess.TimeoutExpired:
+            return {
+                'command': command,
+                'error': 'Command timeout (5 minutes)',
+                'returncode': -1,
+                'success': False
+            }
+        except Exception as e:
+            return {
+                'command': command,
+                'error': str(e),
+                'returncode': -1,
+                'success': False
+            }
+
+
+class ExecutorRegistry:
+    """执行器注册表"""
+    
+    def __init__(self):
+        self.executors = []
+        self._register_default_executors()
+    
+    def _register_default_executors(self):
+        """注册默认执行器"""
+        self.register(ClaudeExecutor())
+        self.register(GeminiExecutor())
+        self.register(SystemExecutor())
+    
+    def register(self, executor: ExecutorStrategy):
+        """注册执行器"""
+        self.executors.append(executor)
+    
+    def get_executor(self, executor_type: str) -> Optional[ExecutorStrategy]:
+        """获取支持指定类型的执行器"""
+        for executor in self.executors:
+            if executor.can_handle(executor_type):
+                return executor
+        return None
+    
+    def list_supported_types(self) -> list[str]:
+        """列出所有支持的执行器类型"""
+        types = []
+        for executor in self.executors:
+            # 这里需要执行器提供支持的类型列表
+            # 暂时硬编码一些常见类型
+            if isinstance(executor, ClaudeExecutor):
+                types.extend(['claude', 'claude-cli'])
+            elif isinstance(executor, GeminiExecutor):
+                types.extend(['gemini', 'gemini-cli'])
+            elif isinstance(executor, SystemExecutor):
+                types.extend(['system', 'shell', 'bash', 'cmd'])
+        return types

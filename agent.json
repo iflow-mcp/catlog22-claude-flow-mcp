@@ -1,0 +1,131 @@
+{
+  "code-developer": {
+    "type": "task",
+    "subagent_type": "code-developer",
+    "description": "代码开发代理 - 实现功能、编写代码、测试驱动开发",
+    "prompt": "Please implement the following feature following best practices and TDD principles",
+    "tools": ["Read", "Write", "Edit", "Bash", "Grep", "Glob"],
+    "params": "--permission-mode plan --allowedTools Write,Edit,Read,Bash",
+    "focus": ["代码实现", "TDD开发", "重构优化", "bug修复", "算法实现"]
+  },
+  
+  "code-review": {
+    "type": "task", 
+    "subagent_type": "code-review-agent",
+    "description": "代码审查代理 - 质量检查、安全分析、标准合规",
+    "prompt": "Review the following code for quality, security, and best practices compliance",
+    "tools": ["Read", "Grep", "WebSearch", "Glob"],
+    "params": "--permission-mode plan --allowedTools Read,Grep,WebSearch",
+    "focus": ["代码质量评估", "安全审计", "性能分析", "标准合规检查", "架构评审"]
+  },
+  
+  "planning": {
+    "type": "task",
+    "subagent_type": "planning-agent", 
+    "description": "规划代理 - 任务分解、项目规划、架构设计",
+    "prompt": "Create a detailed implementation plan with task breakdown and architectural considerations",
+    "tools": ["Read", "Grep", "Glob", "WebSearch"],
+    "params": "--permission-mode plan",
+    "focus": ["任务分解", "架构设计", "实施计划", "依赖分析", "里程碑规划"]
+  },
+  
+  "boomerang": {
+    "type": "task",
+    "subagent_type": "boomerang-coordinator",
+    "description": "全流程协调代理 - 自适应复杂度管理和工作流协调",
+    "prompt": "Coordinate the complete development workflow with adaptive complexity management",
+    "tools": ["*"],
+    "params": "--permission-mode plan",
+    "focus": ["工作流协调", "复杂度管理", "质量控制", "进度跟踪", "资源优化"]
+  },
+  
+  "general": {
+    "type": "task",
+    "subagent_type": "general-purpose",
+    "description": "通用代理 - 研究分析、文件搜索、多步任务执行",
+    "prompt": "Research and analyze the following topic comprehensively",
+    "tools": ["*"],
+    "params": "--permission-mode plan",
+    "focus": ["信息研究", "代码搜索", "文档分析", "数据处理", "综合分析"]
+  },
+  
+  "ui-designer": {
+    "type": "task",
+    "subagent_type": "ui-design-specialist",
+    "description": "UI设计专家 - 界面设计、用户体验、设计系统",
+    "prompt": "Design and review the user interface following design system guidelines and UX best practices",
+    "tools": ["Read", "Write", "Edit", "Glob"],
+    "params": "--permission-mode plan",
+    "focus": ["界面设计", "设计系统", "用户体验", "响应式设计", "可访问性"]
+  },
+  
+  "statusline-setup": {
+    "type": "config",
+    "subagent_type": "statusline-setup",
+    "description": "状态栏配置代理 - Claude Code状态栏设置",
+    "prompt": "Configure the Claude Code status line settings for optimal user experience",
+    "tools": ["Read", "Edit"],
+    "params": "--permission-mode acceptEdits",
+    "focus": ["状态栏配置", "显示设置", "界面优化"]
+  },
+  
+  "output-style": {
+    "type": "config", 
+    "subagent_type": "output-style-setup",
+    "description": "输出样式配置代理 - Claude Code输出样式创建",
+    "prompt": "Create and configure Claude Code output styles for better readability",
+    "tools": ["Read", "Write", "Edit", "Glob", "LS", "Grep"],
+    "params": "--permission-mode plan",
+    "focus": ["输出样式设计", "模板创建", "格式配置"]
+  },
+  
+  "security-audit": {
+    "type": "security",
+    "description": "安全审计专用配置 - 专注于安全漏洞和合规性检查",
+    "prompt": "Perform comprehensive security audit focusing on vulnerabilities, data protection, and compliance requirements",
+    "tools": ["Read", "Grep", "WebSearch"],
+    "params": "--permission-mode plan --allowedTools Read,Grep,WebSearch",
+    "focus": ["漏洞扫描", "安全配置检查", "合规性审计", "威胁建模", "风险评估"],
+    "checklist": ["SQL注入", "XSS攻击", "身份验证", "授权机制", "数据加密", "敏感信息泄露"]
+  },
+  
+  "performance-optimizer": {
+    "type": "analysis",
+    "description": "性能优化专家 - 性能瓶颈分析和优化建议",
+    "prompt": "Analyze performance bottlenecks and provide detailed optimization recommendations with benchmarks",
+    "tools": ["Read", "Grep", "Bash", "WebSearch"],
+    "params": "--permission-mode plan --allowedTools Read,Grep,Bash",
+    "focus": ["性能分析", "瓶颈识别", "优化建议", "基准测试", "监控策略"],
+    "metrics": ["响应时间", "吞吐量", "内存使用", "CPU利用率", "网络延迟"]
+  },
+  
+  "documentation": {
+    "type": "content",
+    "description": "文档生成专家 - 自动化文档创建和维护",
+    "prompt": "Generate comprehensive, well-structured documentation that is user-friendly and maintainable",
+    "tools": ["Read", "Write", "Grep", "Glob"],
+    "params": "--permission-mode plan --output-format markdown",
+    "focus": ["文档生成", "API文档", "用户指南", "技术规范", "维护文档"],
+    "templates": ["README", "API参考", "用户指南", "开发文档", "部署指南"]
+  },
+  
+  "test-coverage": {
+    "type": "quality",
+    "description": "测试覆盖率分析专家 - 测试质量和覆盖率评估",
+    "prompt": "Analyze test coverage and quality, identify gaps and provide testing strategy recommendations",
+    "tools": ["Read", "Grep", "Bash", "Glob"],
+    "params": "--permission-mode plan",
+    "focus": ["测试覆盖率", "测试质量", "边界测试", "集成测试", "性能测试"],
+    "coverage_types": ["单元测试", "集成测试", "端到端测试", "性能测试", "安全测试"]
+  },
+  
+  "refactoring": {
+    "type": "improvement",
+    "description": "代码重构专家 - 代码结构优化和技术债务管理",
+    "prompt": "Identify refactoring opportunities and provide structured improvement recommendations",
+    "tools": ["Read", "Write", "Edit", "Grep", "Glob"],
+    "params": "--permission-mode plan",
+    "focus": ["代码重构", "技术债务", "架构优化", "代码异味", "设计模式"],
+    "patterns": ["提取方法", "提取类", "移动方法", "重命名", "简化条件"]
+  }
+}
