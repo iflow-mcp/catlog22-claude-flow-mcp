@@ -29,10 +29,13 @@ class ClaudeExecutor(ExecutorStrategy):
         
         try:
             # 构建完整命令
+            # Add --verbose flag if verbose mode is enabled
+            verbose_flag = " --verbose" if self.logger._verbose_enabled else ""
+            
             if command:
-                full_command = f'claude -p "{self._escape_quotes(command)}" {params}'.strip()
+                full_command = f'claude -p "{self._escape_quotes(command)}"{verbose_flag} {params}'.strip()
             else:
-                full_command = f'claude {params}'.strip()
+                full_command = f'claude{verbose_flag} {params}'.strip()
             
             # 获取超时配置
             timeout = self.timeout_manager.get_timeout_with_context(
@@ -170,10 +173,13 @@ class GeminiExecutor(ExecutorStrategy):
         
         try:
             # 构建完整命令
+            # Add --debug flag if verbose mode is enabled (Gemini CLI uses --debug for verbose output)
+            verbose_flag = " --debug" if self.logger._verbose_enabled else ""
+            
             if command:
-                full_command = f'gemini -p "{self._escape_quotes(command)}" {params}'.strip()
+                full_command = f'gemini -p "{self._escape_quotes(command)}"{verbose_flag} {params}'.strip()
             else:
-                full_command = f'gemini {params}'.strip()
+                full_command = f'gemini{verbose_flag} {params}'.strip()
             
             # 获取超时配置
             timeout = self.timeout_manager.get_timeout_with_context(
