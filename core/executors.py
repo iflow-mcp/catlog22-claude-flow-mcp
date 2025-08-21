@@ -43,9 +43,8 @@ class ClaudeExecutor(ExecutorStrategy):
                 command=full_command
             )
             
-            self.logger.execution_detail("ClaudeExecutor", 
-                                       f"Executing command with timeout {timeout}s", 
-                                       full_command[:100] + "..." if len(full_command) > 100 else full_command)
+            if self.logger._verbose_enabled:
+                self.logger.debug(f"ClaudeExecutor: Executing command with timeout {timeout}s")
             
             # 执行命令
             result = self._execute_system_command(full_command, timeout=timeout)
@@ -187,9 +186,8 @@ class GeminiExecutor(ExecutorStrategy):
                 command=full_command
             )
             
-            self.logger.execution_detail("GeminiExecutor", 
-                                       f"Executing command with timeout {timeout}s", 
-                                       full_command[:100] + "..." if len(full_command) > 100 else full_command)
+            if self.logger._verbose_enabled:
+                self.logger.debug(f"GeminiExecutor: Executing command with timeout {timeout}s")
             
             # 执行命令
             result = self._execute_system_command(full_command, timeout=timeout)
@@ -325,9 +323,8 @@ class SystemExecutor(ExecutorStrategy):
                 command=full_command
             )
             
-            self.logger.execution_detail("SystemExecutor", 
-                                       f"Executing command with timeout {timeout}s", 
-                                       full_command[:100] + "..." if len(full_command) > 100 else full_command)
+            if self.logger._verbose_enabled:
+                self.logger.debug(f"SystemExecutor: Executing command with timeout {timeout}s")
             
             # 执行命令
             result = self._execute_system_command(full_command, timeout=timeout)

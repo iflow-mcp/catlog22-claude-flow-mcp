@@ -289,7 +289,7 @@ class FlowLogger:
         if not self._verbose_enabled:
             return
         
-        message = f"📋 Step result: {step_name}"
+        message = f"Step result: {step_name}"
         if output_summary:
             message += f" -> {output_summary}"
         
@@ -312,7 +312,7 @@ class FlowLogger:
             return
         
         # Command execution summary
-        status = "✅" if returncode == 0 else "❌"
+        status = "OK" if returncode == 0 else "FAIL"
         message = f"{status} Command: {command[:80]}{'...' if len(command) > 80 else ''}"
         if duration:
             message += f" ({duration:.2f}s)"
@@ -339,7 +339,7 @@ class FlowLogger:
         if not last_step_result:
             return
         
-        self.info(f"🎯 Final result from workflow: {workflow_name}")
+        self.info(f"Final result from workflow: {workflow_name}")
         
         # Show last step details
         if 'name' in last_step_result:
