@@ -407,7 +407,7 @@ def main():
     if args.debug:
         args.verbose = True
     
-    # Configure logging early
+    # Configure logging early with enhanced settings
     configure_logging(
         debug=args.debug,
         verbose=args.verbose,
@@ -417,6 +417,18 @@ def main():
     
     # Get logger instance
     logger = get_logger()
+    
+    # Log startup information in debug mode
+    if args.debug:
+        logger.debug(f"Claude Flow v{__version__} starting")
+        logger.debug(f"Command line: {' '.join(sys.argv)}")
+        logger.debug(f"Debug mode enabled, log file: {logger._log_file or 'auto-generated'}")
+        logger.debug(f"Verbose mode: {args.verbose}")
+        
+        # Also initialize interaction logging
+        from core.logger import get_interaction_logger
+        interaction_logger = get_interaction_logger()
+        interaction_logger.clear_interactions()  # Start fresh
     
     # 显示横幅（除非禁用）
     if not args.quiet and not args.no_banner:
@@ -547,6 +559,17 @@ def main():
         if args.path:
             logger.info(f"Working path: {args.path}")
         
+        # Log workflow parameters in debug mode
+        if args.debug:
+            logger.debug(f"Scenario/Workflow: {scenario_name}")
+            logger.debug(f"Engine type: {type(engine).__name__}")
+            logger.debug(f"Dry run: {args.dry_run}")
+            logger.debug(f"Error mode: {args.error_mode}")
+            if hasattr(args, 'cli_steps') and args.cli_steps:
+                logger.debug(f"CLI steps: {len(args.cli_steps)}")
+            if hasattr(args, 'exec_steps') and args.exec_steps:
+                logger.debug(f"Exec steps: {len(args.exec_steps)}")
+        
         # 执行
         result = engine.execute(dry_run=args.dry_run)
         
@@ -606,9 +629,15 @@ def main():
                     for critical_error in error_summary['critical_errors']:
                         print(f"  {critical_error.get('message', 'Unknown error')}")
             
-            # Save debug summary if requested
+            # Save debug summary and interactions if requested
             if args.log_file or args.debug:
                 logger.save_debug_summary()
+                # Also save interaction history in debug mode
+                if args.debug:
+                    from core.logger import get_interaction_logger
+                    interaction_logger = get_interaction_logger()
+                    if interaction_logger.get_interaction_count() > 0:
+                        interaction_logger.save_interactions()
         
         # 导出上下文
         if args.export:

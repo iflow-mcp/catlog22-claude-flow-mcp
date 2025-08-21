@@ -7,7 +7,8 @@ Provides comprehensive logging with multiple levels and debug support
 import logging
 import sys
 import os
-from typing import Optional, Dict, Any
+import json
+from typing import Optional, Dict, Any, List
 from pathlib import Path
 from datetime import datetime
 import threading
@@ -61,6 +62,14 @@ class FlowLogger:
         self._debug_enabled = debug
         # Auto-enable verbose when debug is enabled
         self._verbose_enabled = verbose or debug
+        
+        # Auto-create log file in debug mode if not specified
+        if debug and not log_file:
+            from datetime import datetime
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            log_file = f"workflow_debug_{timestamp}.log"
+            self.info(f"Debug mode: Auto-created log file: {log_file}")
+        
         self._log_file = log_file
         self._context = context or {}
         
@@ -91,9 +100,11 @@ class FlowLogger:
         console_handler.setFormatter(formatter)
         self.logger.addHandler(console_handler)
         
-        # File handler if specified
+        # File handler - auto-enable in debug mode or when explicitly specified
         if log_file:
-            self._setup_file_handler(log_file, level)
+            # In debug mode, record all levels to file
+            file_level = logging.DEBUG if debug else level
+            self._setup_file_handler(log_file, file_level)
         
         self.debug(f"Logger configured: debug={debug}, level={log_level}, file={log_file}")
     
@@ -400,8 +411,104 @@ class FlowLogger:
             return None
 
 
+class InteractionLogger:
+    """专门记录CLI交互的类"""
+    
+    def __init__(self, logger: FlowLogger):
+        self.logger = logger
+        self.interactions: List[Dict[str, Any]] = []
+        self._lock = threading.Lock()
+    
+    def log_command(self, command: str):
+        """记录执行的命令"""
+        entry = {
+            'timestamp': datetime.now().isoformat(),
+            'type': 'command',
+            'content': command
+        }
+        
+        with self._lock:
+            self.interactions.append(entry)
+        
+        self.logger.info(f"Executing: {command}")
+        self.logger.debug(f"CMD: {command}")
+    
+    def log_output(self, output: str, is_error: bool = False):
+        """记录命令输出"""
+        if not output.strip():
+            return
+            
+        entry = {
+            'timestamp': datetime.now().isoformat(),
+            'type': 'error' if is_error else 'output',
+            'content': output.strip()
+        }
+        
+        with self._lock:
+            self.interactions.append(entry)
+        
+        if is_error:
+            self.logger.error(f"CLI Error: {output.strip()}")
+        else:
+            self.logger.debug(f"CLI Output: {output.strip()}")
+    
+    def log_streaming_line(self, line: str, is_error: bool = False):
+        """记录流式输出的单行"""
+        if not line.strip():
+            return
+            
+        # 记录到交互历史
+        entry = {
+            'timestamp': datetime.now().isoformat(),
+            'type': 'stream_error' if is_error else 'stream_output',
+            'content': line.strip()
+        }
+        
+        with self._lock:
+            self.interactions.append(entry)
+        
+        # 记录到日志文件
+        if is_error:
+            self.logger.debug(f"CLI Stream Error: {line.strip()}")
+        else:
+            self.logger.debug(f"CLI Stream: {line.strip()}")
+    
+    def save_interactions(self, filepath: str = None):
+        """保存完整交互历史"""
+        if not filepath:
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            filepath = f"workflow_interactions_{timestamp}.json"
+        
+        try:
+            with self._lock:
+                interactions_copy = self.interactions.copy()
+            
+            with open(filepath, 'w', encoding='utf-8') as f:
+                json.dump(interactions_copy, f, indent=2, ensure_ascii=False)
+            
+            self.logger.info(f"Interactions saved to: {filepath}")
+            return filepath
+            
+        except Exception as e:
+            self.logger.error(f"Failed to save interactions: {e}")
+            return None
+    
+    def get_interaction_count(self) -> int:
+        """获取交互记录数量"""
+        with self._lock:
+            return len(self.interactions)
+    
+    def clear_interactions(self):
+        """清空交互记录"""
+        with self._lock:
+            self.interactions.clear()
+
+
 # Global logger instance
 logger = FlowLogger()
+
+# Global interaction logger
+interaction_logger = InteractionLogger(logger)
 
 # Convenience functions for direct import
 def configure_logging(debug: bool = False, verbose: bool = False, log_file: Optional[str] = None, 
@@ -412,6 +519,10 @@ def configure_logging(debug: bool = False, verbose: bool = False, log_file: Opti
 def get_logger() -> FlowLogger:
     """Get the global logger instance"""
     return logger
+
+def get_interaction_logger() -> InteractionLogger:
+    """Get the global interaction logger instance"""
+    return interaction_logger
 
 def debug(message: str, **kwargs):
     """Log debug message"""

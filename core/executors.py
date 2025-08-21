@@ -11,7 +11,7 @@ import sys
 from typing import Dict, Any, Optional
 from .interfaces import ExecutorStrategy, ExecutionContext, StepResult, StepStatus
 from .timeout_manager import get_timeout_manager
-from .logger import get_logger
+from .logger import get_logger, get_interaction_logger
 
 
 class ClaudeExecutor(ExecutorStrategy):
@@ -20,6 +20,7 @@ class ClaudeExecutor(ExecutorStrategy):
     def __init__(self):
         self.timeout_manager = get_timeout_manager()
         self.logger = get_logger()
+        self.interaction_logger = get_interaction_logger()
     
     def can_handle(self, executor_type: str) -> bool:
         return executor_type.lower() in ['claude', 'claude-cli']
@@ -86,6 +87,12 @@ class ClaudeExecutor(ExecutorStrategy):
         try:
             self.logger.debug(f"Executing system command with {timeout}s timeout: {command[:100]}...")
             
+            # 记录命令执行
+            self.interaction_logger.log_command(command)
+            
+            # 检测是否为CLI命令（Claude/Gemini）
+            is_cli_command = any(cli in command.lower() for cli in ['claude', 'gemini'])
+            
             # 使用 Popen 支持流式输出
             process = subprocess.Popen(
                 command,
@@ -95,7 +102,7 @@ class ClaudeExecutor(ExecutorStrategy):
                 text=True,
                 encoding='utf-8',
                 errors='replace',
-                bufsize=1,  # 行缓冲
+                bufsize=0 if is_cli_command else 1,  # CLI命令无缓冲，其他命令行缓冲
                 universal_newlines=True
             )
             
@@ -112,6 +119,10 @@ class ClaudeExecutor(ExecutorStrategy):
                         if not line:
                             break
                         stdout_lines.append(line)
+                        
+                        # 记录到交互日志
+                        self.interaction_logger.log_streaming_line(line, False)
+                        
                         if show_streaming:
                             print(line.rstrip())  # 实时显示，去除多余换行
                 
@@ -119,6 +130,10 @@ class ClaudeExecutor(ExecutorStrategy):
                 stderr_output, _ = process.communicate(timeout=timeout)
                 if stderr_output:
                     stderr_lines.append(stderr_output)
+                    
+                    # 记录stderr到交互日志
+                    self.interaction_logger.log_streaming_line(stderr_output, True)
+                    
                     if show_streaming and stderr_output.strip():
                         print(f"STDERR: {stderr_output.strip()}", file=sys.stderr)
                 
@@ -144,6 +159,11 @@ class ClaudeExecutor(ExecutorStrategy):
                 'returncode': process.returncode,
                 'success': process.returncode == 0
             }
+            
+            # 记录最终输出到交互日志
+            self.interaction_logger.log_output(command_result['stdout'], False)
+            if command_result['stderr']:
+                self.interaction_logger.log_output(command_result['stderr'], True)
             
             # Log CLI output in verbose mode
             self.logger.cli_output(
@@ -214,6 +234,7 @@ class GeminiExecutor(ExecutorStrategy):
     def __init__(self):
         self.timeout_manager = get_timeout_manager()
         self.logger = get_logger()
+        self.interaction_logger = get_interaction_logger()
     
     def can_handle(self, executor_type: str) -> bool:
         return executor_type.lower() in ['gemini', 'gemini-cli']
@@ -280,6 +301,12 @@ class GeminiExecutor(ExecutorStrategy):
         try:
             self.logger.debug(f"Executing system command with {timeout}s timeout: {command[:100]}...")
             
+            # 记录命令执行
+            self.interaction_logger.log_command(command)
+            
+            # 检测是否为CLI命令（Claude/Gemini）
+            is_cli_command = any(cli in command.lower() for cli in ['claude', 'gemini'])
+            
             # 使用 Popen 支持流式输出
             process = subprocess.Popen(
                 command,
@@ -289,7 +316,7 @@ class GeminiExecutor(ExecutorStrategy):
                 text=True,
                 encoding='utf-8',
                 errors='replace',
-                bufsize=1,  # 行缓冲
+                bufsize=0 if is_cli_command else 1,  # CLI命令无缓冲，其他命令行缓冲
                 universal_newlines=True
             )
             
@@ -306,6 +333,10 @@ class GeminiExecutor(ExecutorStrategy):
                         if not line:
                             break
                         stdout_lines.append(line)
+                        
+                        # 记录到交互日志
+                        self.interaction_logger.log_streaming_line(line, False)
+                        
                         if show_streaming:
                             print(line.rstrip())  # 实时显示，去除多余换行
                 
@@ -313,6 +344,10 @@ class GeminiExecutor(ExecutorStrategy):
                 stderr_output, _ = process.communicate(timeout=timeout)
                 if stderr_output:
                     stderr_lines.append(stderr_output)
+                    
+                    # 记录stderr到交互日志
+                    self.interaction_logger.log_streaming_line(stderr_output, True)
+                    
                     if show_streaming and stderr_output.strip():
                         print(f"STDERR: {stderr_output.strip()}", file=sys.stderr)
                 
@@ -338,6 +373,11 @@ class GeminiExecutor(ExecutorStrategy):
                 'returncode': process.returncode,
                 'success': process.returncode == 0
             }
+            
+            # 记录最终输出到交互日志
+            self.interaction_logger.log_output(command_result['stdout'], False)
+            if command_result['stderr']:
+                self.interaction_logger.log_output(command_result['stderr'], True)
             
             # Log CLI output in verbose mode
             self.logger.cli_output(
@@ -408,6 +448,7 @@ class SystemExecutor(ExecutorStrategy):
     def __init__(self):
         self.timeout_manager = get_timeout_manager()
         self.logger = get_logger()
+        self.interaction_logger = get_interaction_logger()
     
     def can_handle(self, executor_type: str) -> bool:
         return executor_type.lower() in ['system', 'shell', 'bash', 'cmd']
@@ -464,6 +505,12 @@ class SystemExecutor(ExecutorStrategy):
         try:
             self.logger.debug(f"Executing system command with {timeout}s timeout: {command[:100]}...")
             
+            # 记录命令执行
+            self.interaction_logger.log_command(command)
+            
+            # 检测是否为CLI命令（Claude/Gemini）
+            is_cli_command = any(cli in command.lower() for cli in ['claude', 'gemini'])
+            
             # 使用 Popen 支持流式输出
             process = subprocess.Popen(
                 command,
@@ -473,7 +520,7 @@ class SystemExecutor(ExecutorStrategy):
                 text=True,
                 encoding='utf-8',
                 errors='replace',
-                bufsize=1,  # 行缓冲
+                bufsize=0 if is_cli_command else 1,  # CLI命令无缓冲，其他命令行缓冲
                 universal_newlines=True
             )
             
@@ -490,6 +537,10 @@ class SystemExecutor(ExecutorStrategy):
                         if not line:
                             break
                         stdout_lines.append(line)
+                        
+                        # 记录到交互日志
+                        self.interaction_logger.log_streaming_line(line, False)
+                        
                         if show_streaming:
                             print(line.rstrip())  # 实时显示，去除多余换行
                 
@@ -497,6 +548,10 @@ class SystemExecutor(ExecutorStrategy):
                 stderr_output, _ = process.communicate(timeout=timeout)
                 if stderr_output:
                     stderr_lines.append(stderr_output)
+                    
+                    # 记录stderr到交互日志
+                    self.interaction_logger.log_streaming_line(stderr_output, True)
+                    
                     if show_streaming and stderr_output.strip():
                         print(f"STDERR: {stderr_output.strip()}", file=sys.stderr)
                 
@@ -522,6 +577,11 @@ class SystemExecutor(ExecutorStrategy):
                 'returncode': process.returncode,
                 'success': process.returncode == 0
             }
+            
+            # 记录最终输出到交互日志
+            self.interaction_logger.log_output(command_result['stdout'], False)
+            if command_result['stderr']:
+                self.interaction_logger.log_output(command_result['stderr'], True)
             
             # Log CLI output in verbose mode
             self.logger.cli_output(
