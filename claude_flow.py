@@ -622,12 +622,42 @@ def main():
                 print("\n执行完成")
                 logger.info("Workflow execution completed successfully")
                 
-                # Show last step result only in verbose mode
+                # Always show CLI command results
                 last_step = result.get('last_step_result')
-                if last_step and args.verbose:
-                    print(f"\n最后步骤: {last_step['name']}")
-                    if last_step.get('duration'):
-                        print(f"耗时: {last_step['duration']:.2f}秒")
+                if last_step:
+                    # Show step name and duration in verbose mode
+                    if args.verbose:
+                        print(f"\n最后步骤: {last_step['name']}")
+                        if last_step.get('duration'):
+                            print(f"耗时: {last_step['duration']:.2f}秒")
+                    
+                    # Always show CLI output for better user experience
+                    output = last_step.get('output')
+                    if output and isinstance(output, dict):
+                        # CLI command result
+                        if 'stdout' in output and output['stdout'] and output['stdout'].strip():
+                            print(f"\n执行结果:")
+                            # Format JSON output if possible
+                            stdout_content = output['stdout'].strip()
+                            try:
+                                import json
+                                json_data = json.loads(stdout_content)
+                                formatted_json = json.dumps(json_data, indent=2, ensure_ascii=False)
+                                print(formatted_json)
+                            except (json.JSONDecodeError, ValueError):
+                                # Not JSON, show as plain text
+                                print(stdout_content)
+                        
+                        # Show stderr if present and different from stdout
+                        if 'stderr' in output and output['stderr'] and output['stderr'].strip():
+                            stderr_content = output['stderr'].strip()
+                            if stderr_content != output.get('stdout', '').strip():
+                                print(f"\n错误信息:")
+                                print(stderr_content)
+                    elif output and not isinstance(output, dict):
+                        # Non-dict output (string, list, etc.)
+                        print(f"\n执行结果:")
+                        print(str(output))
                 
                 # Log final result in logger
                 scenario_name = getattr(args, 'scenario', 'workflow')

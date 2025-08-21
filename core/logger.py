@@ -319,20 +319,17 @@ class FlowLogger:
         
         self.info(message)
         
-        # Detailed output in debug mode
+        # Show detailed output in debug mode - no truncation
         if self._debug_enabled:
             if stdout and stdout.strip():
-                # Truncate long output
-                output_preview = stdout.strip()
-                if len(output_preview) > 500:
-                    output_preview = output_preview[:500] + "..."
-                self.debug(f"STDOUT:\n{output_preview}")
+                # Show full output without truncation
+                output_content = stdout.strip()
+                self.debug(f"STDOUT:\n{output_content}")
             
             if stderr and stderr.strip():
-                error_preview = stderr.strip()
-                if len(error_preview) > 500:
-                    error_preview = error_preview[:500] + "..."
-                self.debug(f"STDERR:\n{error_preview}")
+                # Show full error output without truncation
+                error_content = stderr.strip()
+                self.debug(f"STDERR:\n{error_content}")
     
     def final_result(self, workflow_name: str, last_step_result: Dict[str, Any] = None):
         """Log final workflow result"""

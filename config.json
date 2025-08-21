@@ -48,6 +48,20 @@
     "api_calls": 300,
     "file_operations": 10
   },
+  "streaming_output": {
+    "enabled": true,
+    "show_in_verbose": true,
+    "show_in_debug": true,
+    "buffer_size": 1,
+    "real_time_display": true
+  },
+  "output_display": {
+    "always_show_result": true,
+    "format_json": true,
+    "max_output_length": 0,
+    "show_stderr_separately": true,
+    "show_execution_time": true
+  },
   "retry_policy": {
     "max_retries": 3,
     "backoff": 2.0

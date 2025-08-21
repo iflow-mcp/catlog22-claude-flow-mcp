@@ -7,6 +7,7 @@
 import subprocess
 import time
 import json
+import sys
 from typing import Dict, Any, Optional
 from .interfaces import ExecutorStrategy, ExecutionContext, StepResult, StepStatus
 from .timeout_manager import get_timeout_manager
@@ -76,7 +77,7 @@ class ClaudeExecutor(ExecutorStrategy):
         return text.replace('"', '\\"').replace("'", "\\'")
     
     def _execute_system_command(self, command: str, timeout: int = None) -> Dict[str, Any]:
-        """执行系统命令"""
+        """执行系统命令，支持流式输出捕获"""
         if timeout is None:
             timeout = self.timeout_manager.get_cli_timeout()
         
@@ -85,32 +86,71 @@ class ClaudeExecutor(ExecutorStrategy):
         try:
             self.logger.debug(f"Executing system command with {timeout}s timeout: {command[:100]}...")
             
-            result = subprocess.run(
+            # 使用 Popen 支持流式输出
+            process = subprocess.Popen(
                 command,
                 shell=True,
-                capture_output=True,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
                 text=True,
-                timeout=timeout,
                 encoding='utf-8',
-                errors='replace'
+                errors='replace',
+                bufsize=1,  # 行缓冲
+                universal_newlines=True
             )
+            
+            stdout_lines = []
+            stderr_lines = []
+            
+            # 检查是否需要实时输出
+            show_streaming = self.logger._verbose_enabled or self.logger._debug_enabled
+            
+            try:
+                # 实时读取 stdout
+                if process.stdout:
+                    for line in iter(process.stdout.readline, ''):
+                        if not line:
+                            break
+                        stdout_lines.append(line)
+                        if show_streaming:
+                            print(line.rstrip())  # 实时显示，去除多余换行
+                
+                # 等待进程完成并获取 stderr
+                stderr_output, _ = process.communicate(timeout=timeout)
+                if stderr_output:
+                    stderr_lines.append(stderr_output)
+                    if show_streaming and stderr_output.strip():
+                        print(f"STDERR: {stderr_output.strip()}", file=sys.stderr)
+                
+            except subprocess.TimeoutExpired:
+                process.kill()
+                # 尝试获取已经输出的内容
+                try:
+                    remaining_stdout, remaining_stderr = process.communicate(timeout=1)
+                    if remaining_stdout:
+                        stdout_lines.append(remaining_stdout)
+                    if remaining_stderr:
+                        stderr_lines.append(remaining_stderr)
+                except:
+                    pass
+                raise
             
             duration = time.time() - start_time
             
             command_result = {
                 'command': command,
-                'stdout': result.stdout,
-                'stderr': result.stderr,
-                'returncode': result.returncode,
-                'success': result.returncode == 0
+                'stdout': ''.join(stdout_lines),
+                'stderr': ''.join(stderr_lines),
+                'returncode': process.returncode,
+                'success': process.returncode == 0
             }
             
             # Log CLI output in verbose mode
             self.logger.cli_output(
                 command=command,
-                stdout=result.stdout,
-                stderr=result.stderr,
-                returncode=result.returncode,
+                stdout=command_result['stdout'],
+                stderr=command_result['stderr'],
+                returncode=process.returncode,
                 duration=duration
             )
             
@@ -118,8 +158,14 @@ class ClaudeExecutor(ExecutorStrategy):
             
         except subprocess.TimeoutExpired:
             duration = time.time() - start_time
+            # 收集已经捕获的输出
+            collected_stdout = ''.join(stdout_lines) if 'stdout_lines' in locals() else ""
+            collected_stderr = ''.join(stderr_lines) if 'stderr_lines' in locals() else ""
+            
             error_result = {
                 'command': command,
+                'stdout': collected_stdout,
+                'stderr': collected_stderr + f"\nCommand timeout after {timeout} seconds",
                 'error': f'Command timeout ({timeout}s)',
                 'returncode': -1,
                 'success': False
@@ -128,8 +174,8 @@ class ClaudeExecutor(ExecutorStrategy):
             # Log timeout error
             self.logger.cli_output(
                 command=command,
-                stdout="",
-                stderr=f"Command timeout after {timeout} seconds",
+                stdout=collected_stdout,
+                stderr=error_result['stderr'],
                 returncode=-1,
                 duration=duration
             )
@@ -137,8 +183,14 @@ class ClaudeExecutor(ExecutorStrategy):
             return error_result
         except Exception as e:
             duration = time.time() - start_time
+            # 收集已经捕获的输出
+            collected_stdout = ''.join(stdout_lines) if 'stdout_lines' in locals() else ""
+            collected_stderr = ''.join(stderr_lines) if 'stderr_lines' in locals() else ""
+            
             error_result = {
                 'command': command,
+                'stdout': collected_stdout,
+                'stderr': collected_stderr + f"\nExecution error: {str(e)}",
                 'error': str(e),
                 'returncode': -1,
                 'success': False
@@ -147,8 +199,8 @@ class ClaudeExecutor(ExecutorStrategy):
             # Log execution error
             self.logger.cli_output(
                 command=command,
-                stdout="",
-                stderr=str(e),
+                stdout=collected_stdout,
+                stderr=error_result['stderr'],
                 returncode=-1,
                 duration=duration
             )
@@ -219,7 +271,7 @@ class GeminiExecutor(ExecutorStrategy):
         return text.replace('"', '\\"').replace("'", "\\'")
     
     def _execute_system_command(self, command: str, timeout: int = None) -> Dict[str, Any]:
-        """执行系统命令"""
+        """执行系统命令，支持流式输出捕获"""
         if timeout is None:
             timeout = self.timeout_manager.get_cli_timeout()
         
@@ -228,32 +280,71 @@ class GeminiExecutor(ExecutorStrategy):
         try:
             self.logger.debug(f"Executing system command with {timeout}s timeout: {command[:100]}...")
             
-            result = subprocess.run(
+            # 使用 Popen 支持流式输出
+            process = subprocess.Popen(
                 command,
                 shell=True,
-                capture_output=True,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
                 text=True,
-                timeout=timeout,
                 encoding='utf-8',
-                errors='replace'
+                errors='replace',
+                bufsize=1,  # 行缓冲
+                universal_newlines=True
             )
+            
+            stdout_lines = []
+            stderr_lines = []
+            
+            # 检查是否需要实时输出
+            show_streaming = self.logger._verbose_enabled or self.logger._debug_enabled
+            
+            try:
+                # 实时读取 stdout
+                if process.stdout:
+                    for line in iter(process.stdout.readline, ''):
+                        if not line:
+                            break
+                        stdout_lines.append(line)
+                        if show_streaming:
+                            print(line.rstrip())  # 实时显示，去除多余换行
+                
+                # 等待进程完成并获取 stderr
+                stderr_output, _ = process.communicate(timeout=timeout)
+                if stderr_output:
+                    stderr_lines.append(stderr_output)
+                    if show_streaming and stderr_output.strip():
+                        print(f"STDERR: {stderr_output.strip()}", file=sys.stderr)
+                
+            except subprocess.TimeoutExpired:
+                process.kill()
+                # 尝试获取已经输出的内容
+                try:
+                    remaining_stdout, remaining_stderr = process.communicate(timeout=1)
+                    if remaining_stdout:
+                        stdout_lines.append(remaining_stdout)
+                    if remaining_stderr:
+                        stderr_lines.append(remaining_stderr)
+                except:
+                    pass
+                raise
             
             duration = time.time() - start_time
             
             command_result = {
                 'command': command,
-                'stdout': result.stdout,
-                'stderr': result.stderr,
-                'returncode': result.returncode,
-                'success': result.returncode == 0
+                'stdout': ''.join(stdout_lines),
+                'stderr': ''.join(stderr_lines),
+                'returncode': process.returncode,
+                'success': process.returncode == 0
             }
             
             # Log CLI output in verbose mode
             self.logger.cli_output(
                 command=command,
-                stdout=result.stdout,
-                stderr=result.stderr,
-                returncode=result.returncode,
+                stdout=command_result['stdout'],
+                stderr=command_result['stderr'],
+                returncode=process.returncode,
                 duration=duration
             )
             
@@ -261,8 +352,14 @@ class GeminiExecutor(ExecutorStrategy):
             
         except subprocess.TimeoutExpired:
             duration = time.time() - start_time
+            # 收集已经捕获的输出
+            collected_stdout = ''.join(stdout_lines) if 'stdout_lines' in locals() else ""
+            collected_stderr = ''.join(stderr_lines) if 'stderr_lines' in locals() else ""
+            
             error_result = {
                 'command': command,
+                'stdout': collected_stdout,
+                'stderr': collected_stderr + f"\nCommand timeout after {timeout} seconds",
                 'error': f'Command timeout ({timeout}s)',
                 'returncode': -1,
                 'success': False
@@ -271,8 +368,8 @@ class GeminiExecutor(ExecutorStrategy):
             # Log timeout error
             self.logger.cli_output(
                 command=command,
-                stdout="",
-                stderr=f"Command timeout after {timeout} seconds",
+                stdout=collected_stdout,
+                stderr=error_result['stderr'],
                 returncode=-1,
                 duration=duration
             )
@@ -280,8 +377,14 @@ class GeminiExecutor(ExecutorStrategy):
             return error_result
         except Exception as e:
             duration = time.time() - start_time
+            # 收集已经捕获的输出
+            collected_stdout = ''.join(stdout_lines) if 'stdout_lines' in locals() else ""
+            collected_stderr = ''.join(stderr_lines) if 'stderr_lines' in locals() else ""
+            
             error_result = {
                 'command': command,
+                'stdout': collected_stdout,
+                'stderr': collected_stderr + f"\nExecution error: {str(e)}",
                 'error': str(e),
                 'returncode': -1,
                 'success': False
@@ -290,8 +393,8 @@ class GeminiExecutor(ExecutorStrategy):
             # Log execution error
             self.logger.cli_output(
                 command=command,
-                stdout="",
-                stderr=str(e),
+                stdout=collected_stdout,
+                stderr=error_result['stderr'],
                 returncode=-1,
                 duration=duration
             )
@@ -352,7 +455,7 @@ class SystemExecutor(ExecutorStrategy):
             )
     
     def _execute_system_command(self, command: str, timeout: int = None) -> Dict[str, Any]:
-        """执行系统命令"""
+        """执行系统命令，支持流式输出捕获"""
         if timeout is None:
             timeout = self.timeout_manager.get_cli_timeout()
         
@@ -361,32 +464,71 @@ class SystemExecutor(ExecutorStrategy):
         try:
             self.logger.debug(f"Executing system command with {timeout}s timeout: {command[:100]}...")
             
-            result = subprocess.run(
+            # 使用 Popen 支持流式输出
+            process = subprocess.Popen(
                 command,
                 shell=True,
-                capture_output=True,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
                 text=True,
-                timeout=timeout,
                 encoding='utf-8',
-                errors='replace'
+                errors='replace',
+                bufsize=1,  # 行缓冲
+                universal_newlines=True
             )
+            
+            stdout_lines = []
+            stderr_lines = []
+            
+            # 检查是否需要实时输出
+            show_streaming = self.logger._verbose_enabled or self.logger._debug_enabled
+            
+            try:
+                # 实时读取 stdout
+                if process.stdout:
+                    for line in iter(process.stdout.readline, ''):
+                        if not line:
+                            break
+                        stdout_lines.append(line)
+                        if show_streaming:
+                            print(line.rstrip())  # 实时显示，去除多余换行
+                
+                # 等待进程完成并获取 stderr
+                stderr_output, _ = process.communicate(timeout=timeout)
+                if stderr_output:
+                    stderr_lines.append(stderr_output)
+                    if show_streaming and stderr_output.strip():
+                        print(f"STDERR: {stderr_output.strip()}", file=sys.stderr)
+                
+            except subprocess.TimeoutExpired:
+                process.kill()
+                # 尝试获取已经输出的内容
+                try:
+                    remaining_stdout, remaining_stderr = process.communicate(timeout=1)
+                    if remaining_stdout:
+                        stdout_lines.append(remaining_stdout)
+                    if remaining_stderr:
+                        stderr_lines.append(remaining_stderr)
+                except:
+                    pass
+                raise
             
             duration = time.time() - start_time
             
             command_result = {
                 'command': command,
-                'stdout': result.stdout,
-                'stderr': result.stderr,
-                'returncode': result.returncode,
-                'success': result.returncode == 0
+                'stdout': ''.join(stdout_lines),
+                'stderr': ''.join(stderr_lines),
+                'returncode': process.returncode,
+                'success': process.returncode == 0
             }
             
             # Log CLI output in verbose mode
             self.logger.cli_output(
                 command=command,
-                stdout=result.stdout,
-                stderr=result.stderr,
-                returncode=result.returncode,
+                stdout=command_result['stdout'],
+                stderr=command_result['stderr'],
+                returncode=process.returncode,
                 duration=duration
             )
             
@@ -394,8 +536,14 @@ class SystemExecutor(ExecutorStrategy):
             
         except subprocess.TimeoutExpired:
             duration = time.time() - start_time
+            # 收集已经捕获的输出
+            collected_stdout = ''.join(stdout_lines) if 'stdout_lines' in locals() else ""
+            collected_stderr = ''.join(stderr_lines) if 'stderr_lines' in locals() else ""
+            
             error_result = {
                 'command': command,
+                'stdout': collected_stdout,
+                'stderr': collected_stderr + f"\nCommand timeout after {timeout} seconds",
                 'error': f'Command timeout ({timeout}s)',
                 'returncode': -1,
                 'success': False
@@ -404,8 +552,8 @@ class SystemExecutor(ExecutorStrategy):
             # Log timeout error
             self.logger.cli_output(
                 command=command,
-                stdout="",
-                stderr=f"Command timeout after {timeout} seconds",
+                stdout=collected_stdout,
+                stderr=error_result['stderr'],
                 returncode=-1,
                 duration=duration
             )
@@ -413,8 +561,14 @@ class SystemExecutor(ExecutorStrategy):
             return error_result
         except Exception as e:
             duration = time.time() - start_time
+            # 收集已经捕获的输出
+            collected_stdout = ''.join(stdout_lines) if 'stdout_lines' in locals() else ""
+            collected_stderr = ''.join(stderr_lines) if 'stderr_lines' in locals() else ""
+            
             error_result = {
                 'command': command,
+                'stdout': collected_stdout,
+                'stderr': collected_stderr + f"\nExecution error: {str(e)}",
                 'error': str(e),
                 'returncode': -1,
                 'success': False
@@ -423,8 +577,8 @@ class SystemExecutor(ExecutorStrategy):
             # Log execution error
             self.logger.cli_output(
                 command=command,
-                stdout="",
-                stderr=str(e),
+                stdout=collected_stdout,
+                stderr=error_result['stderr'],
                 returncode=-1,
                 duration=duration
             )
