@@ -6,7 +6,7 @@
     "review_result": {
       "executor": "claude",
       "content": "请进行全面的代码审查。\n\n代码结构分析:\n[workspace_struct]\n\n项目文档内容:\n[claude_docs.content]\n\n请重点关注:\n1. 代码质量和架构设计\n2. 潜在的安全问题\n3. 性能优化建议\n4. 最佳实践遵循情况\n5. 代码可维护性",
-      "params": "--permission-mode plan --output-format markdown"
+      "params": "--permission-mode plan --output-format text"
     }
   },
 
@@ -65,7 +65,7 @@
     "doc_assessment": {
       "executor": "claude",
       "content": "评估项目文档质量。\n\n项目结构:\n[project_structure]\n\nClaude文档:\n[docs_content]\n\nREADME文件:\n[readme_files]\n\nAPI文档:\n[api_docs]\n\n请评估:\n1. 文档完整性和准确性\n2. 用户友好性和易读性\n3. 安装和使用说明清晰度\n4. API文档的详细程度\n5. 示例代码的实用性\n6. 维护和更新状态",
-      "params": "--permission-mode plan --output-format markdown"
+      "params": "--permission-mode plan --output-format text"
     },
     "improvement_plan": {
       "executor": "gemini",
@@ -116,7 +116,7 @@
     "rapid_review": {
       "executor": "claude",
       "content": "快速项目扫描。\n\n项目结构:\n[structure.summary]\n\n关键文件:\n[key_files.metadata]\n\n请快速评估:\n1. 项目规模和复杂度\n2. 主要技术栈\n3. 明显的问题或风险\n4. 进一步分析建议",
-      "params": "--permission-mode acceptEdits --max-turns 1"
+      "params": "--permission-mode acceptEdits"
     }
   },
 
@@ -145,7 +145,7 @@
     "final_summary": {
       "executor": "claude",
       "content": "总结报告 - Agent定义演示\n\n代码审查代理类型: [agent:code-review.type]\n代码审查描述: [agent:code-review.description]\n\n开发代理类型: [agent:code-developer.type]\n开发代理描述: [agent:code-developer.description]\n\n请基于以上信息生成完整的项目评估报告。",
-      "params": "--output-format markdown"
+      "params": "--output-format text"
     }
   },
 

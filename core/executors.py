@@ -12,6 +12,7 @@ from typing import Dict, Any, Optional
 from .interfaces import ExecutorStrategy, ExecutionContext, StepResult, StepStatus
 from .timeout_manager import get_timeout_manager
 from .logger import get_logger, get_interaction_logger
+from .cli_params import get_cli_params_parser
 
 
 class ClaudeExecutor(ExecutorStrategy):
@@ -21,6 +22,7 @@ class ClaudeExecutor(ExecutorStrategy):
         self.timeout_manager = get_timeout_manager()
         self.logger = get_logger()
         self.interaction_logger = get_interaction_logger()
+        self.params_parser = get_cli_params_parser()
     
     def can_handle(self, executor_type: str) -> bool:
         return executor_type.lower() in ['claude', 'claude-cli']
@@ -30,14 +32,25 @@ class ClaudeExecutor(ExecutorStrategy):
         start_time = time.time()
         
         try:
-            # 构建完整命令
-            # Add --verbose flag if verbose mode is enabled
-            verbose_flag = " --verbose" if self.logger._verbose_enabled else ""
+            # 解析和验证参数
+            parsed_params = self.params_parser.parse_params(params, 'claude')
+            is_valid, validation_error = self.params_parser.validate_params(parsed_params, 'claude')
             
+            if not is_valid:
+                self.logger.warning(f"Claude CLI parameter validation failed: {validation_error}")
+            
+            # 添加verbose标志（如果启用）
+            if self.logger._verbose_enabled:
+                parsed_params['verbose'] = True
+                
+            # 构建参数字符串
+            params_str = self.params_parser.build_command_args(parsed_params)
+            
+            # 构建完整命令
             if command:
-                full_command = f'claude -p "{self._escape_quotes(command)}"{verbose_flag} {params}'.strip()
+                full_command = f'claude -p "{self._escape_quotes(command)}" {params_str}'.strip()
             else:
-                full_command = f'claude{verbose_flag} {params}'.strip()
+                full_command = f'claude {params_str}'.strip()
             
             # 获取超时配置
             timeout = self.timeout_manager.get_timeout_with_context(
@@ -235,6 +248,7 @@ class GeminiExecutor(ExecutorStrategy):
         self.timeout_manager = get_timeout_manager()
         self.logger = get_logger()
         self.interaction_logger = get_interaction_logger()
+        self.params_parser = get_cli_params_parser()
     
     def can_handle(self, executor_type: str) -> bool:
         return executor_type.lower() in ['gemini', 'gemini-cli']
@@ -244,14 +258,25 @@ class GeminiExecutor(ExecutorStrategy):
         start_time = time.time()
         
         try:
-            # 构建完整命令
-            # Add --debug flag if verbose mode is enabled (Gemini CLI uses --debug for verbose output)
-            verbose_flag = " --debug" if self.logger._verbose_enabled else ""
+            # 解析和验证参数
+            parsed_params = self.params_parser.parse_params(params, 'gemini')
+            is_valid, validation_error = self.params_parser.validate_params(parsed_params, 'gemini')
             
+            if not is_valid:
+                self.logger.warning(f"Gemini CLI parameter validation failed: {validation_error}")
+            
+            # 添加debug标志（如果启用verbose模式，Gemini CLI使用--debug用于详细输出）
+            if self.logger._verbose_enabled:
+                parsed_params['debug'] = True
+                
+            # 构建参数字符串
+            params_str = self.params_parser.build_command_args(parsed_params)
+            
+            # 构建完整命令
             if command:
-                full_command = f'gemini -p "{self._escape_quotes(command)}"{verbose_flag} {params}'.strip()
+                full_command = f'gemini -p "{self._escape_quotes(command)}" {params_str}'.strip()
             else:
-                full_command = f'gemini{verbose_flag} {params}'.strip()
+                full_command = f'gemini {params_str}'.strip()
             
             # 获取超时配置
             timeout = self.timeout_manager.get_timeout_with_context(

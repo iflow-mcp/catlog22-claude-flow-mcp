@@ -38,7 +38,7 @@
         "name": "generate_report",
         "executor": "claude",
         "content": "基于并行分析结果生成报告:\n\n源码分析: [analyze_src]\n测试分析: [analyze_tests]\n文档分析: [analyze_docs]\n\n请生成综合分析报告。",
-        "params": "--permission-mode plan --output-format markdown"
+        "params": "--permission-mode plan --output-format text"
       }
     ]
   },
