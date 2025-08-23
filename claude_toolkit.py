@@ -36,6 +36,28 @@ except ImportError:
     class ValidationError(Exception): pass
 
 
+def output_as(name):
+    """
+    装饰器：定义方法返回值的变量名
+    方法返回的整个对象会存储为该变量名，支持点号访问属性
+    
+    Args:
+        name: 变量名，返回值会存储到context中的这个变量
+    
+    Example:
+        @output_as('project_analysis')
+        def some_method(self, path=None):
+            return {'files': {...}, 'summary': {...}}
+        
+        # 在prompt中可以使用：
+        # [project_analysis.files] 或 [project_analysis.summary.total_lines]
+    """
+    def decorator(func):
+        func._output_name = name
+        return func
+    return decorator
+
+
 class ClaudeToolkit:
     def __init__(self, cli_args=None):
         self.cli_args = cli_args or {}
@@ -100,9 +122,15 @@ class ClaudeToolkit:
                     
         return False
     
+    @output_as('workspace_struct')
     def analyze_structure(self, path=None):
         """
         分析代码结构，支持.gitignore过滤，返回路径及代码行数
+        
+        使用示例：
+        - [workspace_struct.files] - 获取文件列表
+        - [workspace_struct.summary.total_lines] - 获取总行数
+        - [workspace_struct.summary.languages] - 获取语言统计
         
         Args:
             path: 要分析的路径，如果为None则从CLI参数获取，默认为当前目录
@@ -239,9 +267,15 @@ class ClaudeToolkit:
         
         return result
     
+    @output_as('claude_docs')
     def pack_claude_md(self):
         """
         打包当前工作空间中所有Claude.md文件内容，返回路径+内容形式
+        
+        使用示例：
+        - [claude_docs.content] - 获取合并的内容
+        - [claude_docs.files] - 获取文件列表
+        - [claude_docs.metadata.file_count] - 获取文件数量
         
         Returns:
             dict: {
@@ -305,9 +339,15 @@ class ClaudeToolkit:
             
         return result
     
+    @output_as('source_code')
     def pack_files(self, path=None):
         """
         打包指定文件夹或文件，支持.gitignore过滤，返回路径+内容形式
+        
+        使用示例：
+        - [source_code.content] - 获取打包的内容
+        - [source_code.files] - 获取文件列表
+        - [source_code.metadata.total_size] - 获取总大小
         
         Args:
             path: 要打包的路径，如果为None则从CLI参数获取，默认为当前目录
@@ -442,6 +482,20 @@ class ClaudeToolkit:
                             result['metadata']['file_count'] += 1
                             
         return result
+    
+    def get_output_name(self, method_name):
+        """获取方法的输出变量名"""
+        # First try direct method lookup
+        method = self.methods.get(method_name)
+        
+        # If not found, try to get method directly from the class
+        if not method:
+            method = getattr(self, method_name, None)
+        
+        if method and hasattr(method, '_output_name'):
+            return method._output_name
+        # 如果没有装饰器，使用方法名作为默认变量名
+        return method_name
 
 
 # 测试代码

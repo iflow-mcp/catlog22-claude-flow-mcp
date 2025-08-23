@@ -403,7 +403,17 @@ class WorkflowEngine:
                 if result.status == StepStatus.COMPLETED:
                     # 保存结果到上下文
                     if result.output is not None:
-                        self.context.set(step.name, result.output)
+                        # 对于ToolkitStep，使用装饰器定义的变量名
+                        if hasattr(step, 'toolkit') and hasattr(step.toolkit, 'get_output_name'):
+                            var_name = step.toolkit.get_output_name(step.method)
+                            self.context.set(var_name, result.output)
+                            
+                            # 同时保持向后兼容，也用步骤名存储
+                            if var_name != step.name:
+                                self.context.set(step.name, result.output)
+                        else:
+                            # 非ToolkitStep或没有装饰器，使用步骤名
+                            self.context.set(step.name, result.output)
                     
                     # Save as last step result
                     self._last_step_result = {

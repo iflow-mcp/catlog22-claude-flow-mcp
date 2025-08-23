@@ -172,9 +172,38 @@ def list_workflows(workflows: Dict[str, Any]):
     print("   python claude_flow_v2.py --workflow <工作流名> --path <路径>")
 
 
-def parse_custom_steps(exec_steps, cli_steps) -> Dict[str, Any]:
+def format_path_references(ref_paths):
+    """
+    格式化路径引用，添加@前缀
+    Args:
+        ref_paths: 路径列表或嵌套列表（来自nargs='+' action='append'）
+    Returns: 
+        格式化的引用字符串，如 "@path1 @path2"
+    """
+    if not ref_paths:
+        return ""
+    
+    # 展平嵌套列表（因为nargs='+' action='append'会创建嵌套列表）
+    flattened_paths = []
+    for item in ref_paths:
+        if isinstance(item, list):
+            flattened_paths.extend(item)
+        else:
+            flattened_paths.append(item)
+    
+    # 为每个路径添加@前缀
+    formatted_refs = [f"@{path}" for path in flattened_paths]
+    return " ".join(formatted_refs)
+
+
+def parse_custom_steps(exec_steps, cli_steps, ref_paths=None) -> Dict[str, Any]:
     """解析自定义执行步骤"""
     custom_scenario = {}
+    
+    # 处理路径引用
+    ref_string = ""
+    if ref_paths:
+        ref_string = format_path_references(ref_paths)
     
     # 解析 --exec 参数
     if exec_steps:
@@ -195,6 +224,10 @@ def parse_custom_steps(exec_steps, cli_steps) -> Dict[str, Any]:
                 content = parts[2].strip()
                 params = parts[3].strip() if len(parts) > 3 else ""
                 
+                # 如果有路径引用，附加到content末尾
+                if ref_string:
+                    content = f"{content} {ref_string}"
+                
                 custom_scenario[var_name] = {
                     'executor': executor_type,
                     'content': content,
@@ -206,7 +239,7 @@ def parse_custom_steps(exec_steps, cli_steps) -> Dict[str, Any]:
     return custom_scenario
 
 
-def create_engine_with_scenario(scenario_dict: Dict[str, Any], args, config: Dict[str, Any]) -> WorkflowEngine:
+def create_engine_with_scenario(scenario_dict: Dict[str, Any], args, config: Dict[str, Any], is_custom_scenario: bool = False) -> WorkflowEngine:
     """根据场景创建工作流引擎"""
     # 配置依赖注入容器
     configure_container(config)
@@ -232,6 +265,17 @@ def create_engine_with_scenario(scenario_dict: Dict[str, Any], args, config: Dic
                 variables[key.strip()] = value.strip()
     
     engine.set_variables(variables)
+    
+    # 如果有路径引用，将其附加到最后一个CLI步骤（仅对预定义场景，自定义步骤已在parse_custom_steps中处理）
+    if hasattr(args, 'ref') and args.ref and not is_custom_scenario:
+        ref_string = format_path_references(args.ref)
+        
+        # 找到最后一个CLI执行步骤并附加引用
+        for key in reversed(list(scenario_dict.keys())):
+            if isinstance(scenario_dict[key], dict) and 'executor' in scenario_dict[key]:
+                # 这是一个CLI步骤
+                scenario_dict[key]['content'] = f"{scenario_dict[key]['content']} {ref_string}"
+                break
     
     # 创建工具包实例
     toolkit = ClaudeToolkit(args)
@@ -353,6 +397,8 @@ def main():
                             help='指定目标路径参数')
     params_group.add_argument('--var', '-v', action='append',
                             help='设置自定义变量（格式: key=value）')
+    params_group.add_argument('--ref', '-r', nargs='+', action='append',
+                            help='引用文件或文件夹路径，将以@path格式附加到prompt末尾 (支持多个路径: --ref path1 path2 path3)')
     
     # 自定义执行
     custom_group = parser.add_argument_group('自定义执行')
@@ -531,7 +577,7 @@ def main():
             
         # 处理自定义工作流
         elif has_custom:
-            scenario_dict = parse_custom_steps(args.exec, args.cli)
+            scenario_dict = parse_custom_steps(args.exec, args.cli, args.ref if hasattr(args, 'ref') else None)
             
             if not scenario_dict:
                 logger.error("No valid execution steps provided")
@@ -539,7 +585,7 @@ def main():
                     print("❌ 错误: 没有有效的执行步骤")
                 sys.exit(1)
             
-            engine = create_engine_with_scenario(scenario_dict, args, config)
+            engine = create_engine_with_scenario(scenario_dict, args, config, True)
             scenario_name = "自定义工作流"
             logger.debug("Created engine for custom workflow")
         
