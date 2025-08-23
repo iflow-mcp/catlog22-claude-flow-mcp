@@ -1,0 +1,118 @@
+{
+  "test_simple": {
+    "analyze": "analyze:."
+  },
+
+  "test_complex": {
+    "structure": "analyze:[input_path]",
+    "docs": "pack_claude_md",
+    "source": "pack:[input_path]",
+    "analysis": {
+      "executor": "claude",
+      "content": "Analyze structure: [structure], docs: [docs], source: [source]",
+      "params": "--permission-mode plan"
+    }
+  },
+
+  "test_conditional": {
+    "check": "analyze:.",
+    "conditional_step": {
+      "type": "conditional",
+      "condition": "[check.success]",
+      "true": {
+        "executor": "claude",
+        "content": "Success path: [check]",
+        "params": "--model claude-opus-4"
+      },
+      "false": {
+        "executor": "claude", 
+        "content": "Failure path",
+        "params": "--permission-mode plan"
+      }
+    }
+  },
+
+  "test_parallel": {
+    "parallel_analysis": {
+      "type": "parallel",
+      "steps": {
+        "struct": "analyze:.",
+        "files": "pack:.",
+        "docs": "pack_claude_md"
+      }
+    },
+    "summary": {
+      "executor": "claude",
+      "content": "Summary: struct=[parallel_analysis.struct], files=[parallel_analysis.files], docs=[parallel_analysis.docs]",
+      "params": "--permission-mode plan"
+    }
+  },
+
+  "test_variables": {
+    "base": "analyze:[input_path]",
+    "filtered": "pack:[target_path]",
+    "report": {
+      "executor": "claude",
+      "content": "Report for [project_name]: base=[base], filtered=[filtered], custom=[custom_var]",
+      "params": "--permission-mode plan --output-format [output_format]"
+    }
+  },
+
+  "test_error_handling": {
+    "valid_step": "analyze:.",
+    "invalid_method": "nonexistent_method:.",
+    "invalid_executor": {
+      "executor": "nonexistent",
+      "content": "This should fail",
+      "params": "--invalid-param"
+    }
+  },
+
+  "test_security": {
+    "safe_analysis": "analyze:.",
+    "potential_injection": {
+      "executor": "claude",
+      "content": "Safe content without injection",
+      "params": "--permission-mode plan"
+    }
+  },
+
+  "test_performance": {
+    "large_analysis": "analyze:.",
+    "batch_processing": "pack:.",
+    "memory_test": {
+      "executor": "claude",
+      "content": "Process large data: [large_analysis] and [batch_processing]",
+      "params": "--permission-mode plan --model claude-opus-4"
+    }
+  },
+
+  "test_dry_run": {
+    "step1": "analyze:.",
+    "step2": "pack:.", 
+    "step3": {
+      "executor": "claude",
+      "content": "Final analysis: [step1] [step2]",
+      "params": "--permission-mode plan"
+    }
+  },
+
+  "test_minimal": {
+    "only_step": "analyze:."
+  },
+
+  "test_chain": {
+    "a": "analyze:.",
+    "b": "pack:[a.path]",
+    "c": {
+      "executor": "claude",
+      "content": "Chain result: a=[a] -> b=[b]",
+      "params": "--permission-mode plan"
+    },
+    "d": {
+      "executor": "gemini",
+      "content": "Final step: [c.stdout]",
+      "params": "-y"
+    }
+  }
+}
