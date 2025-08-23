@@ -8,7 +8,14 @@
       "Bash(git add:*)",
       "Bash(git commit:*)",
       "WebFetch(domain:docs.anthropic.com)",
-      "Bash(mv:*)"
+      "Bash(mv:*)",
+      "Bash(gemini:*)",
+      "Bash(grep:*)",
+      "Bash(del test_file.txt simple_test.txt)",
+      "mcp__github_com_upstash_context7-mcp__resolve-library-id",
+      "mcp__github_com_upstash_context7-mcp__get-library-docs",
+      "Bash(chmod:*)",
+      "Bash(timeout 5 python:*)"
     ],
     "deny": [],
     "ask": []

@@ -590,7 +590,7 @@ class WorkflowEngine:
     
     def _dry_run(self) -> Dict[str, Any]:
         """Dry run模式"""
-        print("🔍 Dry Run 模式")
+        print("Dry Run 模式")
         print("=" * 60)
         
         for i, step in enumerate(self.steps):
@@ -609,7 +609,7 @@ class WorkflowEngine:
             if deps:
                 print(f"    依赖: {', '.join(deps)}")
         
-        print("\n🚫 Dry Run 完成，未实际执行")
+        print("\nDry Run 完成，未实际执行")
         
         return {
             'success': True,

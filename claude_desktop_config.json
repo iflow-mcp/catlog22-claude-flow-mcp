@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "claude-flow": {
+      "command": "python",
+      "args": [
+        "D:\\claude_flow2\\mcp_server.py"
+      ],
+      "env": {
+        "PYTHONPATH": "D:\\claude_flow2"
+      }
+    }
+  }
+}
+
+注意：
+1. 请将上面的路径 "D:\\claude_flow2" 替换为你的实际项目路径
+2. 将此配置添加到你的 Claude Desktop 配置文件中：
+   - Windows: %APPDATA%/Claude/claude_desktop_config.json
+   - macOS: ~/Library/Application Support/Claude/claude_desktop_config.json
+   - Linux: ~/.config/Claude/claude_desktop_config.json

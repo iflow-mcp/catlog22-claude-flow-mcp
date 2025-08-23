@@ -165,7 +165,7 @@ class ClaudeToolkit:
         except (OSError, ValueError) as e:
             raise ValidationError(f"Invalid path format: {path} - {e}", parameters={'path': str(path)})
         
-        self.logger.debug(f"🔍 Analyzing structure for path: {path}")
+        self.logger.debug(f"Analyzing structure for path: {path}")
         self.logger.execution_detail("toolkit", "analyze_structure", f"Target path: {path}")
         
         # Check if path exists

@@ -1,0 +1,61 @@
+{
+  "mcpServers": {
+    "claude-flow": {
+      "command": "python",
+      "args": ["mcp_server.py"],
+      "env": {
+        "PYTHONPATH": "."
+      },
+      "description": "Claude Flow Workflow System - 强大的代码分析和工作流执行工具",
+      "transport": "stdio",
+      "version": "2.1.0",
+      "capabilities": {
+        "tools": [
+          "run_scenario",
+          "run_workflow", 
+          "run_custom",
+          "analyze_structure",
+          "pack_files",
+          "pack_claude_md",
+          "list_scenarios",
+          "get_scenario_info"
+        ],
+        "features": [
+          "code_analysis",
+          "workflow_execution",
+          "file_processing",
+          "scenario_management",
+          "gitignore_filtering",
+          "multi_executor_support"
+        ]
+      },
+      "examples": [
+        {
+          "name": "执行代码审查",
+          "description": "对指定路径进行全面的代码审查分析",
+          "usage": "run_scenario(scenario_name='code_review', path='./src')"
+        },
+        {
+          "name": "安全审计",
+          "description": "执行安全漏洞扫描和分析",
+          "usage": "run_scenario(scenario_name='security_audit', path='.')"
+        },
+        {
+          "name": "分析代码结构",
+          "description": "分析项目的代码结构和统计信息",
+          "usage": "analyze_structure(path='./src')"
+        },
+        {
+          "name": "打包文件内容",
+          "description": "打包指定路径的文件内容用于分析",
+          "usage": "pack_files(path='./src')"
+        },
+        {
+          "name": "自定义工作流",
+          "description": "执行自定义的分析和处理步骤",
+          "usage": "run_custom(steps=[{'name': 'analyze', 'type': 'toolkit', 'method': 'analyze_structure'}])"
+        }
+      ]
+    }
+  }
+}

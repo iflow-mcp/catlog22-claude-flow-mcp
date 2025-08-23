@@ -1,9 +1,0 @@
-# Claude Flow Debug Summary
-# Generated: 2025-08-21T12:12:58.787343
-# Debug enabled: True
-# Log file: None
-
-## Log Configuration:
-  Level: 20
-  Handlers: 1
-    0: StreamHandler (level=10)
