@@ -288,13 +288,14 @@ class Middleware(ABC):
 @dataclass
 class WorkflowConfig:
     """工作流配置"""
-    name: str
+    name: str = "Workflow"
     description: str = ""
     steps: List[Dict[str, Any]] = None
     variables: Dict[str, Any] = None
     plugins: List[str] = None
     middleware: List[str] = None
     retry_policy: Dict[str, Any] = None
+    error_handling: Dict[str, Any] = None
     
     def __post_init__(self):
         if self.steps is None:
@@ -307,3 +308,6 @@ class WorkflowConfig:
             self.middleware = []
         if self.retry_policy is None:
             self.retry_policy = {"max_retries": 0, "backoff": 1.0}
+        if self.error_handling is None:
+            # default compatible error handling config
+            self.error_handling = {"mode": "stop_on_error", "max_retries": 0, "retry_delay": 1.0, "retry_backoff": 2.0}

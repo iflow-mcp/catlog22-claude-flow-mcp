@@ -15,9 +15,19 @@
       "mcp__github_com_upstash_context7-mcp__resolve-library-id",
       "mcp__github_com_upstash_context7-mcp__get-library-docs",
       "Bash(chmod:*)",
-      "Bash(timeout 5 python:*)"
+      "Bash(timeout 5 python:*)",
+      "Bash(gh repo create:*)",
+      "Bash(git remote add:*)",
+      "Bash(git branch:*)",
+      "Bash(git push:*)",
+      "Bash(gh repo view:*)",
+      "Bash(pip install:*)",
+      "Bash(git reset:*)"
     ],
     "deny": [],
-    "ask": []
+    "ask": [],
+    "additionalDirectories": [
+      "D:\\d"
+    ]
   }
 }

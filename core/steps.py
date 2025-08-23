@@ -397,6 +397,24 @@ class ConditionalStep(BaseStep):
         if not self.condition:
             return False, "Condition cannot be empty"
         
+        # 尝试验证条件表达式的语法
+        try:
+            # 创建安全的执行环境
+            safe_globals = {
+                '__builtins__': {},
+                **context._store
+            }
+            # 尝试编译条件表达式
+            compile(self.condition, '<condition>', 'eval')
+            # 简单测试评估（可能会因未定义变量失败，但语法应该正确）
+            try:
+                eval(self.condition, safe_globals)
+            except NameError:
+                # 变量未定义是可以接受的，只要语法正确
+                pass
+        except SyntaxError:
+            return False, f"Invalid condition syntax: {self.condition}"
+        
         # 验证true_step
         is_valid, error = self.true_step.validate(context)
         if not is_valid:
@@ -476,25 +494,23 @@ class ConditionalStep(BaseStep):
     
     def _evaluate_condition(self, condition: str, context: ExecutionContext) -> bool:
         """评估条件表达式"""
-        # 简单的条件评估实现
-        # 支持格式：[var] == 'value', [var.field] != 'value', [var] 等
-        
-        # 解析变量
-        resolved_condition = self._resolve_variables(condition, context)
-        
-        # 简单的布尔判断
-        if resolved_condition.lower() in ['true', '1', 'yes', 'on']:
-            return True
-        elif resolved_condition.lower() in ['false', '0', 'no', 'off', 'null', 'none', '']:
-            return False
-        else:
-            # 尝试作为Python表达式评估（安全子集）
-            try:
-                # 这里应该实现更安全的表达式评估
-                # 当前只是简单判断非空
-                return bool(resolved_condition and resolved_condition != '[]')
-            except:
-                return False
+        try:
+            # 创建安全的执行环境，只包含上下文变量
+            safe_globals = {
+                '__builtins__': {},  # 禁用内置函数
+                **context._store  # 上下文变量
+            }
+            
+            # 评估条件表达式
+            result = eval(condition, safe_globals)
+            return bool(result)
+            
+        except NameError:
+            # 变量未定义，条件评估失败
+            raise ValueError(f"Undefined variable in condition: {condition}")
+        except Exception as e:
+            # 其他错误，条件评估失败
+            raise ValueError(f"Invalid condition expression: {condition}, error: {e}")
     
     def _resolve_variables(self, text: str, context: ExecutionContext) -> str:
         """解析字符串中的变量"""
@@ -555,26 +571,45 @@ class ScriptStep(BaseStep):
                 'error': None
             }
             
-            # 合并全局变量
-            exec_globals = {**self.globals_dict, **local_vars}
+            # 合并全局变量和上下文变量
+            exec_globals = {**self.globals_dict, **context._store, **local_vars}
             
             # 执行脚本
-            exec(self.script, exec_globals, local_vars)
+            # 对于复杂脚本，需要在同一个命名空间中执行函数定义和调用
+            exec(self.script, exec_globals)
             
             duration = time.time() - start_time
             
             # 检查是否有错误
-            if local_vars.get('error'):
+            if exec_globals.get('error'):
                 return StepResult(
                     status=StepStatus.FAILED,
-                    error=str(local_vars['error']),
+                    error=str(exec_globals['error']),
                     duration=duration,
                     metadata={'type': 'script'}
                 )
             
+            # 构建输出结果
+            # 过滤出用户定义的变量（排除预设变量、内置变量和函数）
+            excluded_keys = {'context', 'error', 'result'} | set(self.globals_dict.keys()) | set(context._store.keys())
+            user_vars = {k: v for k, v in exec_globals.items() 
+                        if k not in excluded_keys and not k.startswith('__') and not callable(v)}
+            
+            output = None
+            if 'result' in exec_globals and exec_globals['result'] is not None:
+                if user_vars:
+                    # 有其他用户变量，返回字典
+                    output = {'result': exec_globals['result'], **user_vars}
+                else:
+                    # 只有result变量，返回其值
+                    output = exec_globals['result']
+            elif user_vars:
+                # 没有result但有其他变量，返回变量字典
+                output = user_vars
+            
             return StepResult(
                 status=StepStatus.COMPLETED,
-                output=local_vars.get('result'),
+                output=output,
                 duration=duration,
                 metadata={'type': 'script'}
             )
