@@ -312,20 +312,25 @@ def setup_test_env():
 # 超时配置
 @pytest.fixture(autouse=True)
 def set_test_timeout():
-    """设置测试超时"""
+    """设置测试超时 - Windows兼容版本"""
     import signal
+    import platform
     
-    def timeout_handler(signum, frame):
-        pytest.fail("Test timed out")
-    
-    # 设置30秒超时
-    signal.signal(signal.SIGALRM, timeout_handler)
-    signal.alarm(30)
-    
-    yield
-    
-    # 清除超时
-    signal.alarm(0)
+    if platform.system() != "Windows":
+        def timeout_handler(signum, frame):
+            pytest.fail("Test timed out")
+        
+        # 设置30秒超时 (仅Unix系统)
+        signal.signal(signal.SIGALRM, timeout_handler)
+        signal.alarm(30)
+        
+        yield
+        
+        # 清除超时
+        signal.alarm(0)
+    else:
+        # Windows系统跳过signal超时设置
+        yield
 
 
 if __name__ == "__main__":

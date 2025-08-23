@@ -8,7 +8,7 @@ import pytest
 import json
 import tempfile
 import os
-import resource
+import sys
 from pathlib import Path
 from typing import Dict, Any, List
 import asyncio
@@ -17,6 +17,15 @@ import psutil
 import subprocess
 
 from fastmcp import Client
+
+# 平台特定导入
+try:
+    import resource
+    HAS_RESOURCE = True
+except ImportError:
+    # Windows平台不支持resource模块
+    HAS_RESOURCE = False
+    resource = None
 
 
 @pytest.mark.security
