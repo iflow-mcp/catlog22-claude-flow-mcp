@@ -80,20 +80,45 @@
 
 ### 安装步骤
 
-1. 克隆或下载项目文件
-2. 确保 Python 环境可用
-3. 安装 Claude CLI 和/或 Gemini CLI（根据需要）
+1. **克隆项目仓库**
 
 ```bash
-# 检查 Python 版本
-python --version
+# 使用 git 克隆项目
+git clone https://github.com/catlog22/Claude-flow-mcp.git
 
+# 进入项目目录
+cd Claude-flow-mcp
+
+# 检查 Python 版本 (需要 3.7+)
+python --version
+```
+
+2. **安装依赖（如果需要）**
+
+```bash
+# 安装测试依赖 (可选)
+pip install -r requirements-test.txt
+
+# 或安装运行时依赖 (可选)
+pip install -r requirements.txt
+```
+
+3. **验证安装**
+
+```bash
 # 测试工具包功能
 python claude_toolkit.py analyze .
 
 # 查看可用场景
 python claude_flow.py --list
+
+# 测试MCP服务
+python mcp_server.py --test
 ```
+
+4. **配置 Claude CLI 和 Gemini CLI（根据需要）**
+   - 安装并配置 Claude CLI
+   - 安装并配置 Gemini CLI
 
 ## 🔌 MCP 服务安装配置
 
@@ -101,27 +126,64 @@ Claude Flow v2 支持作为 MCP (Model Context Protocol) 服务运行，可集�
 
 ### MCP 服务配置
 
-1. **添加 MCP 服务配置到 Claude Code**
+1. **获取项目完整路径**
 
-在 Claude Code 的 `claude_desktop_config.json` 中添加：
+```bash
+# 在项目目录中获取完整路径
+cd Claude-flow-mcp
+pwd  # Linux/Mac
+cd   # Windows
+```
 
+2. **添加 MCP 服务配置到 Claude Code**
+
+找到并编辑 Claude Code 的配置文件 `claude_desktop_config.json`：
+
+**配置文件位置:**
+- **Windows**: `%APPDATA%\Claude\claude_desktop_config.json`
+- **macOS**: `~/Library/Application Support/Claude/claude_desktop_config.json` 
+- **Linux**: `~/.config/Claude/claude_desktop_config.json`
+
+在配置文件中添加（根据你的实际路径修改）：
+
+**Windows 示例:**
 ```json
 {
   "mcpServers": {
     "claude-flow": {
       "command": "python",
-      "args": ["D:\\path\\to\\claude_flow2\\mcp_server.py"],
+      "args": ["C:\\Users\\YourName\\Claude-flow-mcp\\mcp_server.py"],
       "env": {
-        "PYTHONPATH": "D:\\path\\to\\claude_flow2"
+        "PYTHONPATH": "C:\\Users\\YourName\\Claude-flow-mcp"
       }
     }
   }
 }
 ```
 
-2. **启动 MCP 服务**
+**Linux/Mac 示例:**
+```json
+{
+  "mcpServers": {
+    "claude-flow": {
+      "command": "python",
+      "args": ["/home/yourname/Claude-flow-mcp/mcp_server.py"],
+      "env": {
+        "PYTHONPATH": "/home/yourname/Claude-flow-mcp"
+      }
+    }
+  }
+}
+```
+
+> **重要**: 将 `/path/to/Claude-flow-mcp` 替换为你实际克隆项目的完整路径
+
+3. **启动 MCP 服务**
 
 ```bash
+# 进入项目目录
+cd Claude-flow-mcp
+
 # 直接运行 MCP 服务器
 python mcp_server.py
 
@@ -132,7 +194,7 @@ start_mcp.bat
 ./start_mcp.sh
 ```
 
-3. **验证 MCP 服务状态**
+4. **验证 MCP 服务状态**
 
 ```bash
 # 测试 MCP 连接
