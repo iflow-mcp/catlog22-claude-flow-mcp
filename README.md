@@ -1,75 +1,31 @@
-# Claude Flow v2.2.0 - MCP集成的多模型AI工作流系统
+# Claude Flow v2.2.0 - MCP集成的AI工作流系统
 
-一个安全加固的智能化代码分析和工作流自动化工具，支持MCP服务集成、预定义场景执行、自定义工作流构建、变量上下文传递和 CLI 工具集成。
+一个智能化代码分析和工作流自动化工具，支持MCP服务集成到Claude Code，提供预定义场景执行、自定义工作流构建、变量上下文传递和 CLI 工具集成。
 
-## 🚀 版本 2.2.0 新特性 - MCP 集成版
+## 🌟 核心特性
 
-### 🔌 MCP 服务集成
-- **🌐 MCP 协议支持** - 完整支持 Model Context Protocol，可作为 Claude Code 服务
-- **🛠️ 工作流即服务** - 通过 MCP 接口提供代码分析和工作流执行功能
-- **📊 结果标准化** - 统一的输出格式，便于 Claude Code 集成使用
-- **⚡ 高性能服务** - 优化的服务架构，支持并发请求处理
+### MCP 服务集成
+- **🔌 Claude Code 集成** - 完整支持 Model Context Protocol，可直接在Claude Code中使用
+- **🛠️ 工作流即服务** - 通过MCP接口提供代码分析和工作流执行功能
+- **📊 标准化输出** - 统一格式的分析结果，便于Claude Code处理和展示
+- **⚡ 高性能处理** - 优化的服务架构，支持并发请求和大型项目分析
 
-### 🧪 完整测试框架
-- **✅ 核心测试覆盖率 99.3%** - 139/140 测试通过，全面验证核心功能
-- **🔧 修复关键问题** - 解决 CLIStep、ScriptStep、ConditionalStep 测试问题
-- **🚀 集成测试** - 新增集成测试、压力测试和性能基线测试
-- **📈 持续验证** - 自动化测试流程确保代码质量
+### 智能代码分析
+- **📁 项目结构分析** - 自动分析代码组织结构和文件统计
+- **🔍 深度代码审查** - 支持代码质量、安全性、性能等多维度分析
+- **📦 智能文件打包** - 自动收集和整理项目文档及代码文件
+- **🎯 场景化分析** - 提供7种预定义分析场景，满足不同需求
 
-## 🚀 版本 2.1.0 特性 - 安全增强版
+### 工作流自动化
+- **🔄 多步骤工作流** - 支持复杂的自动化分析流程
+- **🎛️ 变量传递系统** - 智能的上下文变量替换和数据传递
+- **🚨 完善错误处理** - 分层错误处理、重试机制、多种错误处理模式
+- **📊 执行监控** - 实时进度跟踪、详细日志记录、性能指标收集
 
-### 🔒 关键安全修复
-- **🛡️ 命令注入防护** - 完全修复CLI参数注入漏洞，移除 `shell=True` 风险
-- **📊 资源限制保护** - 实施严格的文件大小、目录深度和文件数量限制
-- **🔍 输入验证增强** - 全面的参数白名单和危险字符过滤
-- **📋 安全日志系统** - 详细的安全事件记录和监控
-
-### ✅ 测试与验证
-- **🧪 19个安全测试** - 100%通过率，全面验证安全修复
-- **📈 综合覆盖** - 命令注入、资源限制、错误处理全面测试
-- **🔬 集成验证** - 端到端安全性验证
-
-### 📚 文档与支持  
-- **📖 安全文档** - 详细的安全修复文档和最佳实践指南
-- **🔧 诊断工具** - CLI工具可用性检查和故障排除
-- **📝 完整记录** - 安全修复过程和测试结果完整记录
-
-### 🛡️ 原有功能增强
-- **🔍 增强错误处理系统** - 支持错误分级、自动停止执行、重试机制
-- **📊 全面调试日志** - 详细的执行过程日志，支持文件输出
-- **🔒 文件验证机制** - 执行前检查文件存在性，防止无效操作  
-- **🔄 智能重试系统** - 可配置的重试策略和指数退避
-- **⚙️ 灵活错误配置** - 三种错误处理模式：停止/继续/交互式
-
-## 🌟 特性
-
-### 核心功能
-- **智能代码分析**: 支持 .gitignore 过滤，分析代码结构和统计信息
-- **文档自动打包**: 自动收集 Claude.md 文件和项目文档
-- **工作流自动化**: 支持多步骤工作流，自动处理变量传递
-- **CLI 工具集成**: 无缝集成 Claude 和 Gemini CLI 工具
-- **预定义场景**: 提供多种常用分析场景（代码审查、安全审计等）
-- **自定义工作流**: 灵活的工作流配置和步骤组合
-- **上下文管理**: 智能的变量替换和数据传递机制
-
-### 新增强化功能 (v2.1.0)
-- **🚨 错误处理与恢复**:
-  - 分层错误处理 (Critical/High/Medium/Low)
-  - 可配置的错误处理策略
-  - 智能重试机制，支持指数退避
-  - 详细错误上下文和堆栈跟踪
-
-- **📊 调试与监控**:
-  - 结构化日志系统，支持多个输出目标
-  - 实时执行进度跟踪
-  - 性能指标收集 (执行时间、成功率等)
-  - 调试模式下的详细步骤信息
-
-- **🔧 配置与定制**:
-  - 灵活的配置文件支持
-  - 命令行参数覆盖配置
-  - 日志级别和输出控制
-  - 错误处理模式选择
+### 安全与可靠性
+- **🛡️ 安全加固** - 修复CLI注入漏洞，严格的输入验证和资源限制
+- **✅ 高质量测试** - 核心测试覆盖率99.3%，确保功能稳定可靠
+- **🔒 权限控制** - 安全的文件访问和命令执行机制
 
 ## 📦 安装
 
@@ -298,14 +254,24 @@ for dir_path in directories:
     results.append(result)
 ```
 
-## 💬 Claude Code 自然语言交互
+## 💬 在 Claude Code 中使用
+
+### MCP 服务调用
+
+在 Claude Code 中使用 `use claude-flow` 指令来启用 Claude Flow MCP 服务：
+
+```
+use claude-flow
+```
+
+启用后，你可以通过自然语言描述需求，系统会自动调用相应的MCP功能：
 
 ### 基础使用方式
 
-在 Claude Code 中，你只需要用自然语言描述需求，系统会自动调用相应的MCP功能：
-
-#### 简单场景触发
+#### 场景触发指令
 ```
+use claude-flow
+
 使用 code_review 场景分析 ./src 目录
 
 使用 security_audit 场景检查整个项目的安全问题
@@ -315,6 +281,8 @@ for dir_path in directories:
 
 #### 自然语言描述
 ```
+use claude-flow
+
 请帮我分析这个Python项目的代码质量，重点关注安全问题和性能优化建议。
 
 请对我的项目进行全面的代码审查，包括架构分析、安全检查和最佳实践评估。
@@ -326,6 +294,8 @@ for dir_path in directories:
 
 #### 1. 组合场景执行
 ```
+use claude-flow
+
 使用 comprehensive_analysis 场景对整个项目进行全面分析
 
 先用 code_review 场景审查代码，再用 security_audit 场景检查安全问题
@@ -335,6 +305,8 @@ for dir_path in directories:
 
 #### 2. 指定分析重点
 ```
+use claude-flow
+
 使用 security_audit 场景重点检查SQL注入和XSS漏洞
 
 使用 performance_analysis 场景专注于算法效率和内存使用
@@ -344,6 +316,8 @@ for dir_path in directories:
 
 #### 3. 自定义输出要求
 ```
+use claude-flow
+
 使用 code_review 场景生成详细的Markdown格式报告
 
 使用 security_audit 场景输出包含修复建议的完整报告
@@ -355,6 +329,8 @@ for dir_path in directories:
 
 #### 新项目评估
 ```
+use claude-flow
+
 我有一个新的Python Web项目，请帮我进行全面评估：
 
 使用 comprehensive_analysis 场景分析整个项目，重点关注：
@@ -366,6 +342,8 @@ for dir_path in directories:
 
 #### 代码质量检查
 ```
+use claude-flow
+
 使用 code_review 场景深度分析我的项目代码质量，关注：
 - 代码风格一致性
 - 潜在bug和逻辑问题
@@ -375,6 +353,8 @@ for dir_path in directories:
 
 #### 安全审计检查
 ```
+use claude-flow
+
 使用 security_audit 场景对我的Web应用进行全面安全检查：
 - OWASP Top 10 常见漏洞
 - 依赖包安全问题
@@ -384,6 +364,8 @@ for dir_path in directories:
 
 #### 性能分析评估
 ```
+use claude-flow
+
 使用 performance_analysis 场景分析我的应用性能：
 - 代码执行效率
 - 数据库查询优化
@@ -395,6 +377,8 @@ for dir_path in directories:
 
 #### 日常开发检查
 ```
+use claude-flow
+
 使用 code_review 场景检查我刚完成的功能模块
 
 使用 security_audit 场景检查新添加的API接口安全性
@@ -404,6 +388,8 @@ for dir_path in directories:
 
 #### 项目发布前检查
 ```
+use claude-flow
+
 使用 comprehensive_analysis 场景对项目进行发布前全面检查
 
 使用 security_audit 场景进行生产环境安全审计
@@ -413,6 +399,8 @@ for dir_path in directories:
 
 #### 代码重构支持
 ```
+use claude-flow
+
 使用 code_review 场景分析重构前的代码质量
 
 使用 dependency_analysis 场景检查依赖关系复杂度
@@ -591,184 +579,24 @@ python claude_flow.py --scenario dependency_analysis --path .
 python claude_flow.py --scenario comprehensive_analysis --path .
 ```
 
-## 🤖 Agent 变量系统
+## 🎛️ 高级功能
 
-系统支持通过 `[agent:name]` 或 `[agent:name.field]` 格式引用预定义的 agent 配置。agent 定义存储在 `agent.json` 中，包含各种专业代理的提示词、参数和工具配置。
+### Agent 变量系统
+支持通过 `[agent:name]` 格式引用预定义的 agent 配置，可用于自定义工作流：
 
-### Agent 引用格式
-- `[agent:name]` - 获取完整的 agent 定义（JSON格式）
-- `[agent:name.field]` - 获取 agent 的特定字段值
-- 支持嵌套字段访问，如 `[agent:name.tools]`、`[agent:name.focus]`
+**可用 Agent 类型:**
+- `code-developer` - 代码开发和 TDD 最佳实践
+- `code-review` - 代码质量和安全审查
+- `security-audit` - 安全漏洞检测专家
+- `performance-optimizer` - 性能优化分析
+- `documentation` - 技术文档生成
 
-### 可用 Agent 类型
-
-#### 开发类 Agent
-- `code-developer` - 代码开发代理，支持TDD和最佳实践
-- `code-review` - 代码审查代理，质量和安全检查
-- `planning` - 规划代理，任务分解和架构设计
-- `boomerang` - 全流程协调代理，自适应复杂度管理
-
-#### 分析类 Agent  
-- `general` - 通用分析代理，研究和综合分析
-- `security-audit` - 安全审计专家，漏洞和合规检查
-- `performance-optimizer` - 性能优化专家，瓶颈分析
-- `test-coverage` - 测试覆盖率专家，测试策略
-
-#### 专业类 Agent
-- `ui-designer` - UI设计专家，界面和用户体验
-- `documentation` - 文档生成专家，技术文档
-- `refactoring` - 代码重构专家，技术债务管理
-
-#### 配置类 Agent
-- `statusline-setup` - Claude Code状态栏配置
-- `output-style` - Claude Code输出样式配置
-
-### Agent 使用示例
-
-#### 在命令行中使用
-```bash
-# 使用agent的提示词
-python claude_flow.py \
-  --exec "analysis:analyze:." \
-  --cli "review:claude:[agent:code-review.prompt] for [analysis.summary]:[agent:code-review.params]"
-
-# 获取agent的工具配置
-python claude_flow.py \
-  --exec "tools:[agent:code-developer.tools]" \
-  --exec "focus:[agent:security-audit.focus]"
-```
-
-#### 在场景配置中使用
-```json
-{
-  "smart_review": {
-    "scan": "analyze:.",
-    "review": {
-      "executor": "claude",
-      "content": "[agent:code-review.prompt]\n\n项目分析: [scan]\n\n重点关注: [agent:code-review.focus]",
-      "params": "[agent:code-review.params]"
-    },
-    "development": {
-      "executor": "claude",
-      "content": "[agent:code-developer.prompt]\n\n基于审查: [review.stdout]\n\n使用工具: [agent:code-developer.tools]",
-      "params": "[agent:code-developer.params]"
-    }
-  }
-}
-```
-
-#### Agent 字段访问
-```bash
-# 获取特定字段
-[agent:code-review.type]          # → "task"
-[agent:code-review.prompt]        # → "Review the following code..."  
-[agent:code-review.tools]         # → ["Read", "Grep", "WebSearch"]
-[agent:code-review.focus]         # → ["代码质量评估", "安全审计", ...]
-[agent:security-audit.checklist] # → ["SQL注入", "XSS攻击", ...]
-```
-
-### 自定义 Agent 定义
-
-可以编辑 `agent.json` 添加自定义 agent：
-
-```json
-{
-  "my-custom-agent": {
-    "type": "custom",
-    "description": "我的自定义代理",
-    "prompt": "Execute custom analysis with specific requirements",
-    "tools": ["Read", "Write", "Bash"],
-    "params": "--permission-mode plan",
-    "focus": ["自定义分析", "特定需求"],
-    "custom_field": "自定义值"
-  }
-}
-```
-
-然后在工作流中使用：
-```bash
-python claude_flow.py --exec "task:[agent:my-custom-agent.prompt]"
-```
-
-## 🔧 工具包方法
-
-### analyze - 代码结构分析
-```python
-# 使用示例
-result = toolkit.analyze_structure('./src')
-
-# 返回格式
-{
-  'files': {'file_path': line_count, ...},
-  'summary': {
-    'total_files': int,
-    'total_lines': int,
-    'languages': {'.py': count, '.js': count}
-  },
-  'timestamp': 'YYYY-MM-DD HH:MM:SS'
-}
-```
-
-### pack_claude_md - 打包 Claude.md 文件
-```python
-# 使用示例
-result = toolkit.pack_claude_md()
-
-# 返回格式
-{
-  'files': ['/path/to/claude.md', ...],
-  'content': 'combined content...',
-  'metadata': {
-    'file_count': int,
-    'total_size': int,
-    'files_info': {...}
-  }
-}
-```
-
-### pack - 文件打包
-```python
-# 使用示例
-result = toolkit.pack_files('./src')
-
-# 返回格式
-{
-  'files': ['/path/to/file', ...],
-  'content': {'file_path': 'file_content', ...},
-  'metadata': {
-    'file_count': int,
-    'total_size': int,
-    'languages': {'.py': count}
-  }
-}
-```
-
-## 🎛️ 变量系统
-
-### 变量引用格式
+### 变量系统
+支持复杂的变量传递和数据流控制：
 - `[variable]` - 引用变量值
 - `[variable.field]` - 引用嵌套字段
 - `[variable.array.0]` - 引用数组元素
 
-### 变量设置
-```bash
-# 通过命令行设置
-python claude_flow.py --var "project_name=MyProject" --var "threshold=100"
-
-# 在场景中自动设置
-{
-  "step1": "analyze:src/",      # 结果保存为 step1
-  "step2": "pack:[step1]",      # 使用 step1 的结果
-  "step3": {
-    "executor": "claude",
-    "content": "Review [step1.summary] and [step2.metadata]"
-  }
-}
-```
-
-### 内置变量
-- `[input_path]` - 来自 --path 参数
-- `[target_path]` - 来自 --target 参数
 
 ## 📝 场景配置格式
 
@@ -834,152 +662,60 @@ python claude_flow.py --scenario comprehensive_analysis --export results.json
 - 错误信息和堆栈跟踪
 - 上下文变量的变化
 
-## 🛠️ 高级用法
+## 🛠️ 命令行用法
 
-### 条件执行和错误处理
-```python
-# 在 workflow_executor.py 中支持
-# 执行失败时的用户选择（继续/中断）
-# 变量不存在时的默认处理
-# 命令超时和异常捕获
-```
-
-### 自定义工具包方法
-```python
-# 扩展 claude_toolkit.py
-class ClaudeToolkit:
-    def my_custom_method(self, param=None):
-        # 自定义分析逻辑
-        return {"result": "custom analysis"}
-    
-    def __init__(self):
-        self.methods = {
-            'analyze': self.analyze_structure,
-            'pack_claude_md': self.pack_claude_md,
-            'pack': self.pack_files,
-            'custom': self.my_custom_method  # 添加自定义方法
-        }
-```
-
-### 批量场景执行
+### 基本命令
 ```bash
-# 可以通过脚本组合多个场景
-python claude_flow.py --scenario quick_scan --path . --quiet
-python claude_flow.py --scenario security_audit --path . --export security.json
-python claude_flow.py --scenario performance_analysis --path . --export performance.json
+# 查看可用场景
+python claude_flow.py --list
+
+# 执行特定场景
+python claude_flow.py --scenario code_review --path ./src
+
+# 启用调试模式
+python claude_flow.py --scenario security_audit --debug
+
+# 导出结果
+python claude_flow.py --scenario comprehensive_analysis --export results.json
 ```
 
-## 📁 项目结构
-```
-claude_flow2/
-├── claude_toolkit.py      # 核心工具包实现
-├── workflow_executor.py   # 工作流执行引擎
-├── claude_flow.py         # CLI 主入口
-├── scenarios.json         # 预定义场景配置
-├── Claude_cli.md          # Claude CLI 参考文档
-├── gemini_cli.md          # Gemini CLI 参考文档
-└── README.md             # 本文档
-```
+## 📁 配置说明
 
-## 🔧 配置文件
+### 重要配置文件
+- `mcp_server.py` - MCP 服务入口
+- `scenarios.json` - 预定义分析场景
+- `agent.json` - AI 代理配置
 
-### .gitignore 支持
-系统会自动读取和应用 .gitignore 规则，包括：
-- 当前目录和父目录的 .gitignore 文件
-- 默认忽略模式（.git, node_modules, __pycache__ 等）
-- 递归目录遍历时的过滤
+## ⚠️ 使用注意
 
-### 默认忽略规则
-```
-*.pyc
-__pycache__
-.git
-.svn
-.hg
-node_modules
-.DS_Store
-*.log
-.env
-```
+- 确保 Python 3.7+ 环境
+- MCP 服务需要正确配置路径
+- 大文件会自动跳过以提高性能
 
-## ⚠️ 注意事项
-
-1. **文件大小限制**: pack_files 方法会跳过大于 1MB 的文件
-2. **命令超时**: 系统命令默认超时时间为 5 分钟
-3. **编码处理**: 自动处理 UTF-8 编码，忽略无法读取的文件
-4. **权限问题**: 部分文件可能因权限问题无法读取
-5. **CLI 工具依赖**: 使用 Claude 或 Gemini 功能需要相应 CLI 工具
-
-## 🚫 故障排除
+## 🔧 故障排除
 
 ### 常见问题
+- **MCP连接失败**: 检查配置文件路径是否正确
+- **场景不存在**: 使用 `python claude_flow.py --list` 查看可用场景
+- **权限错误**: 确保对目标目录有读取权限
 
-**Q: 场景执行失败，提示 "场景不存在"**
-A: 使用 `--list` 查看可用场景，确认场景名称正确
+## 📈 版本说明
 
-**Q: CLI 命令执行失败**
-A: 确认 Claude/Gemini CLI 工具已正确安装并在 PATH 中
+**当前版本：v2.2.0**
+- ✅ 完整 MCP 协议支持，可直接集成到 Claude Code
+- ✅ 7种预定义分析场景，满足不同项目需求
+- ✅ 99.3% 测试覆盖率，确保功能稳定可靠
+- ✅ 安全加固和完善的错误处理机制
 
-**Q: 文件读取权限错误**
-A: 检查目标文件/目录的读取权限，或使用 `--debug` 查看详细错误
+## 🤝 项目信息
 
-**Q: 变量替换不生效**
-A: 确认变量名格式正确 `[variable_name]`，检查变量是否在前面的步骤中定义
+### 开源许可
+本项目基于 MIT 许可证开源
 
-**Q: 内存使用过高**
-A: 大型项目建议使用 `quick_scan` 场景，或者分批处理文件
-
-### 调试步骤
-
-1. 使用 `--debug` 模式查看详细信息
-2. 使用 `--dry-run` 验证配置正确性
-3. 检查 Python 和 CLI 工具版本兼容性
-4. 查看执行历史和错误堆栈
-
-## 🔄 更新日志
-
-### v2.2.0 - MCP集成版
-- ✨ **MCP服务支持** - 完整的 Model Context Protocol 实现，可作为 Claude Code 服务
-- ✨ **高质量测试** - 核心测试覆盖率 99.3%，修复关键功能问题
-- ✨ **工作流优化** - 增强的错误处理和变量解析系统
-
-### v2.1.0 - 安全增强版  
-- 🛡️ **安全修复** - 修复CLI注入漏洞，添加资源限制保护
-- 📊 **错误处理** - 分层错误系统，支持重试和交互模式
-- 🔍 **调试优化** - 详细日志系统和性能监控
-
-## 🤝 贡献
-
-欢迎提交 Issue 和 Pull Request 来改进这个工具！请遵循以下原则：
-
-1. **Bug 报告**: 请包含详细的错误信息和复现步骤
-2. **功能请求**: 请描述具体的使用场景和预期效果
-3. **代码贡献**: 请遵循项目的代码风格和测试规范
-
-### 开发指南
-
-1. Fork 项目
-2. 创建功能分支
-3. 编写测试用例
-4. 提交代码并创建 PR
-
-### 扩展建议
-
-- 支持更多 CLI 工具集成
-- 添加配置文件支持
-- 实现场景模板系统
-- 增加并行执行能力
-- 支持远程场景配置
-
-## 📄 许可证
-
-本项目基于 MIT 许可证开源。
-
-## 🔗 相关链接
-
-- [Claude CLI 文档](https://docs.anthropic.com/claude/docs)
-- [Gemini CLI 文档](https://ai.google.dev/)
+### 相关链接
+- [GitHub 仓库](https://github.com/catlog22/Claude-flow-mcp)
+- [Claude Code 文档](https://docs.anthropic.com/claude/docs)
 
 ---
 
-**Claude Code 工作流系统** - 让代码分析和工作流自动化变得简单高效！
+**让代码分析和工作流自动化变得简单高效！**
