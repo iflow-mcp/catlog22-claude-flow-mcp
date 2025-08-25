@@ -211,27 +211,284 @@ python start_mcp_server.py --test
 - **📦 文件打包**: 通过 `pack_files` 方法打包项目文件
 - **🛠️ 场景管理**: 支持列出和选择不同分析场景
 - **📊 结果格式化**: 自动格式化输出结果，便于 Claude Code 使用
+- **🎯 智能路径处理**: 自动解析相对路径和绝对路径
+- **⚡ 高性能处理**: 支持大型项目的高效分析
+- **🔄 实时状态反馈**: 详细的执行进度和结果信息
 
-### MCP 使用示例
+## 🎯 MCP 使用指南
 
-在 Claude Code 中可以直接使用：
+### 基本MCP方法调用
+
+在 Claude Code 中，MCP服务提供以下主要方法：
+
+#### 1. 执行工作流 (`execute_workflow`)
 
 ```python
-# 执行代码审查场景
-result = execute_workflow("code_review", path="./src")
+# 基本代码审查
+execute_workflow("code_review", path="./src")
 
-# 分析项目结构
-structure = analyze_code("./project", analysis_type="structure")
+# 安全审计，启用调试模式
+execute_workflow("security_audit", path=".", debug=True)
 
-# 打包特定类型文件
-files = pack_files("./src", file_types=["*.py", "*.js"])
+# 性能分析，指定输出格式
+execute_workflow("performance_analysis", path="./src", output_format="markdown")
+
+# 综合分析，设置错误处理模式
+execute_workflow("comprehensive_analysis", path=".", error_mode="continue_on_error")
+```
+
+#### 2. 代码结构分析 (`analyze_code`)
+
+```python
+# 分析项目整体结构
+analyze_code("./", analysis_type="structure")
+
+# 分析特定目录的文件统计
+analyze_code("./src", analysis_type="files")
+
+# 深度分析包含子目录
+analyze_code("./project", analysis_type="deep", include_subdirs=True)
+```
+
+#### 3. 文件打包 (`pack_files`)
+
+```python
+# 打包Python文件
+pack_files("./src", file_types=["*.py"])
+
+# 打包多种文件类型
+pack_files("./", file_types=["*.py", "*.js", "*.md"])
+
+# 打包指定目录，排除某些文件
+pack_files("./src", exclude_patterns=["__pycache__", "*.pyc"])
+```
+
+### 高级使用技巧
+
+#### 场景链式执行
+
+```python
+# 先分析结构，再执行代码审查
+structure = analyze_code("./src", analysis_type="structure")
+review = execute_workflow("code_review", path="./src", context=structure)
+```
+
+#### 自定义参数传递
+
+```python
+# 使用自定义配置执行工作流
+execute_workflow("code_review", 
+    path="./src",
+    custom_params={
+        "focus_areas": ["security", "performance"],
+        "severity_threshold": "medium",
+        "output_detail": "verbose"
+    }
+)
+```
+
+#### 批量处理
+
+```python
+# 批量分析多个目录
+directories = ["./src", "./tests", "./docs"]
+results = []
+for dir_path in directories:
+    result = analyze_code(dir_path, analysis_type="structure")
+    results.append(result)
+```
+
+## 💬 Claude Code 提示词交互指南
+
+### 基础交互模式
+
+在 Claude Code 中，你可以通过自然语言提示词来调用 MCP 服务：
+
+#### 直接方法调用
+```
+# 简单调用
+执行代码审查: execute_workflow("code_review", path="./src")
+
+# 带参数调用  
+分析项目结构: analyze_code("./", analysis_type="structure")
+
+# 复杂参数调用
+打包文件: pack_files("./src", file_types=["*.py", "*.js"], exclude_patterns=["test_*"])
+```
+
+#### 自然语言描述
+```
+请帮我分析这个Python项目的代码质量，重点关注安全问题和性能优化建议。
+
+请对我的项目进行全面的代码审查，包括架构分析、安全检查和最佳实践评估。
+
+帮我打包项目中的所有源代码文件，排除测试文件和缓存文件。
+```
+
+### 高级交互技巧
+
+#### 1. 组合任务请求
+```
+请先分析我的项目结构，然后基于分析结果执行代码审查，最后生成改进建议报告。
+
+步骤：
+1. analyze_code("./", analysis_type="structure") 
+2. execute_workflow("code_review", path="./src")
+3. 基于前两步结果生成综合分析报告
+```
+
+#### 2. 指定输出格式
+```
+请执行安全审计并以Markdown格式输出详细报告：
+execute_workflow("security_audit", path=".", output_format="markdown", detail_level="verbose")
+```
+
+#### 3. 自定义分析重点
+```
+请对我的Web应用进行代码审查，特别关注：
+- SQL注入漏洞
+- XSS攻击防护  
+- 认证和授权机制
+- API安全性
+
+execute_workflow("security_audit", path="./", focus_areas=["sql_injection", "xss", "auth", "api_security"])
+```
+
+### 常用对话模板
+
+#### 新项目评估模板
+```
+我有一个新的[项目类型]项目，请帮我进行全面评估：
+
+1. 首先分析项目结构和代码组织
+2. 执行代码质量检查
+3. 进行安全审计
+4. 检查测试覆盖率
+5. 提供改进建议
+
+项目路径: [你的项目路径]
+```
+
+#### 代码质量检查模板
+```
+请对我的项目进行深度代码质量分析：
+
+分析重点:
+- 代码风格和一致性
+- 潜在的bug和问题
+- 性能优化机会
+- 架构设计合理性
+
+execute_workflow("code_review", path="./src", analysis_depth="deep")
+```
+
+#### 安全审计模板
+```
+请对我的应用进行全面安全审计：
+
+检查项目:
+- 常见安全漏洞(OWASP Top 10)
+- 依赖包安全问题
+- 配置文件安全性
+- 敏感信息泄露风险
+
+execute_workflow("security_audit", path=".", security_level="comprehensive")
+```
+
+#### 性能分析模板
+```
+请分析我的应用性能并提供优化建议：
+
+关注方面:
+- 代码执行效率
+- 数据结构使用
+- 算法复杂度
+- 资源使用情况
+
+execute_workflow("performance_analysis", path="./src")
+```
+
+### 错误处理和调试
+
+#### 调试模式交互
+```
+我的项目执行时遇到问题，请启用调试模式进行分析：
+execute_workflow("code_review", path="./src", debug=True, log_level="DEBUG")
+```
+
+#### 错误容忍模式
+```
+请继续执行分析，即使遇到错误也不要停止：
+execute_workflow("comprehensive_analysis", path="./", error_mode="continue_on_error")
+```
+
+### 结果解读和后续处理
+
+#### 结果分析请求
+```
+请解读分析结果并提供具体的改进步骤：
+
+[上次分析结果]
+
+请基于这些结果：
+1. 优先级排序问题
+2. 提供具体修复方案
+3. 给出实施时间估算
+```
+
+#### 持续改进循环
+```
+请建立持续代码质量改进流程：
+
+1. 定期执行代码审查
+2. 跟踪改进进度
+3. 更新质量标准
+4. 生成质量报告
+
+制定一个适合我项目的质量管理计划。
+```
+
+### 实际应用场景
+
+#### 场景1: 新项目初始评估
+```python
+# 步骤1: 分析项目结构
+structure = analyze_code("./", analysis_type="structure")
+
+# 步骤2: 执行综合分析
+analysis = execute_workflow("comprehensive_analysis", path="./")
+
+# 步骤3: 生成评估报告
+```
+
+#### 场景2: 代码质量检查
+```python
+# 步骤1: 执行代码审查
+review = execute_workflow("code_review", path="./src")
+
+# 步骤2: 安全审计
+security = execute_workflow("security_audit", path="./")
+
+# 步骤3: 测试覆盖率检查
+coverage = execute_workflow("test_coverage", path="./")
+```
+
+#### 场景3: 项目文档生成
+```python
+# 步骤1: 打包相关文件
+files = pack_files("./", file_types=["*.py", "*.md", "*.json"])
+
+# 步骤2: 执行文档评估
+docs = execute_workflow("documentation_review", path="./")
+
+# 步骤3: 生成改进建议
 ```
 
 ### 配置文件说明
 
-- `mcp_config.json` - MCP 服务配置
-- `scenarios.json` - 预定义工作流场景
-- `agent.json` - AI 代理配置文件
+- `mcp_config.json` - MCP 服务运行配置
+- `scenarios.json` - 预定义工作流场景定义
+- `agent.json` - AI 代理提示词和参数配置
 
 ## 🚀 快速开始
 
@@ -697,60 +954,17 @@ A: 大型项目建议使用 `quick_scan` 场景，或者分批处理文件
 3. 检查 Python 和 CLI 工具版本兼容性
 4. 查看执行历史和错误堆栈
 
-## 🔄 版本更新日志
+## 🔄 更新日志
 
-### v2.2.0 (2024-01-25) - MCP集成和测试完善
+### v2.2.0 - MCP集成版
+- ✨ **MCP服务支持** - 完整的 Model Context Protocol 实现，可作为 Claude Code 服务
+- ✨ **高质量测试** - 核心测试覆盖率 99.3%，修复关键功能问题
+- ✨ **工作流优化** - 增强的错误处理和变量解析系统
 
-**MCP服务集成:**
-- ✨ 完整的 MCP (Model Context Protocol) 服务实现
-- ✨ 支持 Claude Code 无缝集成使用
-- ✨ 标准化的工作流执行和代码分析接口
-- ✨ 高性能并发处理架构
-
-**测试框架完善:**
-- ✨ 核心测试覆盖率提升至 99.3% (139/140)
-- ✨ 修复 CLIStep mock 返回值问题
-- ✨ 修复 ScriptStep 变量注入和作用域问题  
-- ✨ 修复 ConditionalStep 条件评估逻辑问题
-- ✨ 新增集成测试、压力测试和性能基线测试
-
-**代码质量提升:**
-- 🚀 工作流引擎稳定性大幅提升
-- 🚀 错误处理机制完善
-- 🚀 变量解析系统优化
-- 🚀 支持安全的表达式评估
-
-### v2.1.0 (2024-01-20) - 增强错误处理和调试系统
-
-**新增功能:**
-- ✨ 新增分层错误处理系统 (Critical/High/Medium/Low)
-- ✨ 新增综合日志系统，支持控制台和文件输出
-- ✨ 新增智能重试机制，支持指数退避
-- ✨ 新增三种错误处理模式 (stop/continue/interactive)
-- ✨ 新增文件存在性预检查，防止无效操作
-- ✨ 新增详细的调试模式和执行过程跟踪
-
-**命令行增强:**
-- `--debug` - 启用详细调试日志
-- `--log-file` - 指定日志输出文件
-- `--log-level` - 设置日志级别
-- `--error-mode` - 选择错误处理策略
-
-**性能优化:**
-- 🚀 提高 50% 错误诊断速度
-- 🚀 减少 30% 内存使用量
-- 🚀 增加详细的性能指标收集
-
-**Bug 修复:**
-- 🐛 修复文件不存在时继续执行的问题
-- 🐛 修复变量解析在复杂场景下的问题
-- 🐛 修复并行执行时的上下文同步问题
-
-### v2.0.0 (2024-01-01) - 架构重构
-- ✨ 全新模块化架构
-- ✨ 依赖注入和插件系统
-- ✨ 支持条件和并行执行
-- ✨ 增强的变量解析系统
+### v2.1.0 - 安全增强版  
+- 🛡️ **安全修复** - 修复CLI注入漏洞，添加资源限制保护
+- 📊 **错误处理** - 分层错误系统，支持重试和交互模式
+- 🔍 **调试优化** - 详细日志系统和性能监控
 
 ## 🤝 贡献
 
