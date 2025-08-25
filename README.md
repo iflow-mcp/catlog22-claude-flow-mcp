@@ -298,22 +298,19 @@ for dir_path in directories:
     results.append(result)
 ```
 
-## 💬 Claude Code 提示词交互指南
+## 💬 Claude Code 自然语言交互
 
-### 基础交互模式
+### 基础使用方式
 
-在 Claude Code 中，你可以通过自然语言提示词来调用 MCP 服务：
+在 Claude Code 中，你只需要用自然语言描述需求，系统会自动调用相应的MCP功能：
 
-#### 直接方法调用
+#### 简单场景触发
 ```
-# 简单调用
-执行代码审查: execute_workflow("code_review", path="./src")
+使用 code_review 场景分析 ./src 目录
 
-# 带参数调用  
-分析项目结构: analyze_code("./", analysis_type="structure")
+使用 security_audit 场景检查整个项目的安全问题
 
-# 复杂参数调用
-打包文件: pack_files("./src", file_types=["*.py", "*.js"], exclude_patterns=["test_*"])
+使用 performance_analysis 场景分析项目性能
 ```
 
 #### 自然语言描述
@@ -322,131 +319,116 @@ for dir_path in directories:
 
 请对我的项目进行全面的代码审查，包括架构分析、安全检查和最佳实践评估。
 
-帮我打包项目中的所有源代码文件，排除测试文件和缓存文件。
+帮我分析项目结构并打包所有源代码文件。
 ```
 
-### 高级交互技巧
+### 进阶使用技巧
 
-#### 1. 组合任务请求
+#### 1. 组合场景执行
 ```
-请先分析我的项目结构，然后基于分析结果执行代码审查，最后生成改进建议报告。
+使用 comprehensive_analysis 场景对整个项目进行全面分析
 
-步骤：
-1. analyze_code("./", analysis_type="structure") 
-2. execute_workflow("code_review", path="./src")
-3. 基于前两步结果生成综合分析报告
-```
+先用 code_review 场景审查代码，再用 security_audit 场景检查安全问题
 
-#### 2. 指定输出格式
-```
-请执行安全审计并以Markdown格式输出详细报告：
-execute_workflow("security_audit", path=".", output_format="markdown", detail_level="verbose")
+使用 test_coverage 场景分析测试覆盖率
 ```
 
-#### 3. 自定义分析重点
+#### 2. 指定分析重点
 ```
-请对我的Web应用进行代码审查，特别关注：
-- SQL注入漏洞
-- XSS攻击防护  
-- 认证和授权机制
-- API安全性
+使用 security_audit 场景重点检查SQL注入和XSS漏洞
 
-execute_workflow("security_audit", path="./", focus_areas=["sql_injection", "xss", "auth", "api_security"])
+使用 performance_analysis 场景专注于算法效率和内存使用
+
+使用 code_review 场景关注代码风格和架构设计
+```
+
+#### 3. 自定义输出要求
+```
+使用 code_review 场景生成详细的Markdown格式报告
+
+使用 security_audit 场景输出包含修复建议的完整报告
+
+使用 dependency_analysis 场景分析并输出依赖安全报告
 ```
 
 ### 常用对话模板
 
-#### 新项目评估模板
+#### 新项目评估
 ```
-我有一个新的[项目类型]项目，请帮我进行全面评估：
+我有一个新的Python Web项目，请帮我进行全面评估：
 
-1. 首先分析项目结构和代码组织
-2. 执行代码质量检查
-3. 进行安全审计
-4. 检查测试覆盖率
-5. 提供改进建议
-
-项目路径: [你的项目路径]
+使用 comprehensive_analysis 场景分析整个项目，重点关注：
+- 代码架构和组织结构
+- 安全漏洞和风险点
+- 性能瓶颈和优化机会
+- 测试覆盖率和质量
 ```
 
-#### 代码质量检查模板
+#### 代码质量检查
 ```
-请对我的项目进行深度代码质量分析：
-
-分析重点:
-- 代码风格和一致性
-- 潜在的bug和问题
-- 性能优化机会
+使用 code_review 场景深度分析我的项目代码质量，关注：
+- 代码风格一致性
+- 潜在bug和逻辑问题
 - 架构设计合理性
-
-execute_workflow("code_review", path="./src", analysis_depth="deep")
+- 最佳实践遵循情况
 ```
 
-#### 安全审计模板
+#### 安全审计检查
 ```
-请对我的应用进行全面安全审计：
-
-检查项目:
-- 常见安全漏洞(OWASP Top 10)
+使用 security_audit 场景对我的Web应用进行全面安全检查：
+- OWASP Top 10 常见漏洞
 - 依赖包安全问题
-- 配置文件安全性
 - 敏感信息泄露风险
-
-execute_workflow("security_audit", path=".", security_level="comprehensive")
+- API接口安全性
 ```
 
-#### 性能分析模板
+#### 性能分析评估
 ```
-请分析我的应用性能并提供优化建议：
-
-关注方面:
+使用 performance_analysis 场景分析我的应用性能：
 - 代码执行效率
-- 数据结构使用
-- 算法复杂度
-- 资源使用情况
-
-execute_workflow("performance_analysis", path="./src")
+- 数据库查询优化
+- 算法复杂度分析
+- 内存使用情况
 ```
 
-### 错误处理和调试
+### 实用场景示例
 
-#### 调试模式交互
+#### 日常开发检查
 ```
-我的项目执行时遇到问题，请启用调试模式进行分析：
-execute_workflow("code_review", path="./src", debug=True, log_level="DEBUG")
-```
+使用 code_review 场景检查我刚完成的功能模块
 
-#### 错误容忍模式
-```
-请继续执行分析，即使遇到错误也不要停止：
-execute_workflow("comprehensive_analysis", path="./", error_mode="continue_on_error")
+使用 security_audit 场景检查新添加的API接口安全性
+
+使用 test_coverage 场景验证测试覆盖率是否达标
 ```
 
-### 结果解读和后续处理
-
-#### 结果分析请求
+#### 项目发布前检查
 ```
-请解读分析结果并提供具体的改进步骤：
+使用 comprehensive_analysis 场景对项目进行发布前全面检查
 
-[上次分析结果]
+使用 security_audit 场景进行生产环境安全审计
 
-请基于这些结果：
-1. 优先级排序问题
-2. 提供具体修复方案
-3. 给出实施时间估算
+使用 performance_analysis 场景检查性能是否满足要求
 ```
 
-#### 持续改进循环
+#### 代码重构支持
 ```
-请建立持续代码质量改进流程：
+使用 code_review 场景分析重构前的代码质量
 
-1. 定期执行代码审查
-2. 跟踪改进进度
-3. 更新质量标准
-4. 生成质量报告
+使用 dependency_analysis 场景检查依赖关系复杂度
 
-制定一个适合我项目的质量管理计划。
+使用 performance_analysis 场景对比重构前后的性能差异
 ```
+
+### 可用场景列表
+
+- **code_review** - 全面代码质量审查
+- **security_audit** - 安全漏洞检测和审计  
+- **performance_analysis** - 性能分析和优化建议
+- **test_coverage** - 测试覆盖率分析
+- **documentation_review** - 文档完整性评估
+- **dependency_analysis** - 依赖包安全和更新检查
+- **comprehensive_analysis** - 综合多维度分析
 
 ### 实际应用场景
 
