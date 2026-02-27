@@ -1,0 +1,10 @@
+claude_flow
+claude_toolkit
+core
+dist
+generate_test_report
+mcp_server
+run_tests
+start_mcp_server
+test_init_mcp
+test_mcp_client

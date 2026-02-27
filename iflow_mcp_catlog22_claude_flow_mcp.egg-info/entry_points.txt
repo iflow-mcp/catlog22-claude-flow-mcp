@@ -1,0 +1,2 @@
+[console_scripts]
+claude-flow-mcp = mcp_server:main
